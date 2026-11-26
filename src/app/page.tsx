@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { captainPhoneSchema } from '@/lib/team-input';
 import QrScanner from '@/components/QrScanner';
-import { JokerArtwork, CollectionCard, CourtArtwork, LeaderboardArtwork } from '@/components/HuntArtwork';
+import { JokerArtwork, CollectionCard, CourtArtwork, LeaderboardArtwork, PlayingCardArtwork } from '@/components/HuntArtwork';
 import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerOrbit,suits,type HuntOverlay,type HuntView } from '@/components/HuntIntro';
 
 type Stage={
@@ -22,6 +22,9 @@ type Game={
  stage:Stage|null
 };
 type Rank={rank:number;name:string;stages:number;finished:boolean;elapsedSeconds:number|null;total:number};
+type Celebration=
+ |{kind:'checkpoint';position:number;title:string;suit:string}
+ |{kind:'card';position:number;title:string;suit:string;isFinal:boolean};
 const pads=(n:number)=>String(n).padStart(2,'0');
 function duration(sec:number) {
  const t=Math.max(0,Math.floor(sec));return `${pads(Math.floor(t/3600))}:${pads(Math.floor(t/60)%60)}:${pads(t%60)}`;
@@ -44,6 +47,50 @@ function Confetti(){return <div className="confetti-field" aria-hidden>
   '--fall':`${3+(i%5)*0.4}s`,'--rotate':`${i*61}deg`
  } as React.CSSProperties}/>)}
  </div>}
+
+const burstSymbols=['✦','♠','✧','♥','✦','♦','✧','♣','✦','★','✧','♠','✦','♥'];
+function CelebrationOverlay({item,onDone}:{item:Celebration;onDone:()=>void}){
+ const cleanSuit=item.suit.replace(/\uFE0E/g,'');
+ return <div className={'hunt-celebration hunt-celebration-'+item.kind} role="status" aria-live="polite" onClick={onDone}>
+  <div className="celebration-stage">
+   <div className="celebration-burst" aria-hidden="true">
+    {burstSymbols.map((sym,i)=>{
+     const angle=(i/burstSymbols.length)*Math.PI*2;
+     const dist=item.kind==='card'?120+(i%3)*26:92+(i%3)*22;
+     return <span key={i} className="burst-particle" style={{
+      '--bx':`${Math.round(Math.cos(angle)*dist)}px`,
+      '--by':`${Math.round(Math.sin(angle)*dist)}px`,
+      '--br':`${(i*47)%360}deg`,
+      '--bd':`${(i%4)*35}ms`
+     } as React.CSSProperties}>{sym}</span>;
+    })}
+   </div>
+   {item.kind==='checkpoint'?<div className="celebration-checkpoint-card">
+    <div className="celebration-seal">
+     <span className="celebration-ring"/>
+     <span className="celebration-ring celebration-ring-two"/>
+     <CheckCircle2 size={46} aria-hidden/>
+    </div>
+    <p className="celebration-kicker">STAGE {pads(item.position)} · CHECKPOINT VERIFIED</p>
+    <h2>CHECKPOINT FOUND!</h2>
+    <p className="celebration-sub">Puzzle unlocked for <strong>{item.title}</strong></p>
+   </div>:<div className="celebration-card-panel">
+    <div className="celebration-card-scene">
+     <JokerOrbit className="celebration-card-orbit"/>
+     <div className="celebration-card-flip">
+      <div className="celebration-card-inner">
+       <div className="celebration-card-face celebration-card-back"><PlayingCardArtwork rank={item.position} suit={cleanSuit} back/></div>
+       <div className="celebration-card-face celebration-card-front"><PlayingCardArtwork rank={item.position} suit={cleanSuit}/></div>
+      </div>
+     </div>
+    </div>
+    <p className="celebration-kicker">{item.isFinal?'FINAL CARD CLAIMED':'CARD '+pads(item.position)+' COLLECTED'}</p>
+    <h2>CORRECT ANSWER!</h2>
+    <p className="celebration-sub">{item.title} · Tap to continue</p>
+   </div>}
+  </div>
+ </div>;
+}
 export default function Home(){
  const [view,updateView]=useState<HuntView>('home'),[game,setGame]=useState<Game|null>(null),
  [loading,setLoading]=useState(true),[serverError,setServerError]=useState(''),
@@ -64,8 +111,37 @@ export default function Home(){
  const [targetView,setTargetView]=useState<HuntView>('home');
  const [pagePhase,setPagePhase]=useState<'enter'|'exit'>('enter');
  const [pageDirection,setPageDirection]=useState(1);
+ const [celebration,setCelebration]=useState<Celebration|null>(null);
+ const [justCollected,setJustCollected]=useState<number|null>(null);
+ const [shakeTarget,setShakeTarget]=useState<'code'|'answer'|null>(null);
  const navigationTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
- useEffect(()=>()=>{if(navigationTimer.current)clearTimeout(navigationTimer.current);},[]);
+ const celebrationTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const collectedTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const shakeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ useEffect(()=>()=>{
+  if(navigationTimer.current)clearTimeout(navigationTimer.current);
+  if(celebrationTimer.current)clearTimeout(celebrationTimer.current);
+  if(collectedTimer.current)clearTimeout(collectedTimer.current);
+  if(shakeTimer.current)clearTimeout(shakeTimer.current);
+ },[]);
+ function triggerCelebration(next:Celebration,ms:number){
+  if(celebrationTimer.current)clearTimeout(celebrationTimer.current);
+  setCelebration(next);
+  celebrationTimer.current=setTimeout(()=>{setCelebration(null);celebrationTimer.current=null;},ms);
+ }
+ function dismissCelebration(){
+  if(celebrationTimer.current)clearTimeout(celebrationTimer.current);
+  celebrationTimer.current=null;
+  setCelebration(null);
+ }
+ function triggerShake(target:'code'|'answer'){
+  if(shakeTimer.current)clearTimeout(shakeTimer.current);
+  setShakeTarget(null);
+  requestAnimationFrame(()=>{
+   setShakeTarget(target);
+   shakeTimer.current=setTimeout(()=>{setShakeTarget(null);shakeTimer.current=null;},440);
+  });
+ }
  function setView(next:HuntView){
   if(navigationTimer.current)clearTimeout(navigationTimer.current);
   if(next===view){setTargetView(next);setPagePhase('enter');return;}
@@ -153,11 +229,13 @@ export default function Home(){
  }
  async function verify(value:string,method:'qr'|'backup'){
   if(!game?.stage)return;
+  const current=game.stage;
   setWorking(true);setNotice('');
   try{
-   const data=await send('/api/checkpoint',{stageId:game.stage.id,value,method});
+   const data=await send('/api/checkpoint',{stageId:current.id,value,method});
    await refresh();setNotice(data.message);setScanned('');setCodeInput('');sessionStorage.removeItem('qr-stage');
-  }catch(e){setNotice((e as Error).message);}
+   triggerCelebration({kind:'checkpoint',position:current.position,title:current.title,suit:current.suit},1350);
+  }catch(e){setNotice((e as Error).message);if(method==='backup')triggerShake('code');}
   finally{setWorking(false);}
  }
  const onScan=useCallback((qr:string)=>{
@@ -168,11 +246,17 @@ export default function Home(){
  },[]);
  async function solve(){
   if(!game?.stage)return;
+  const solved=game.stage;
+  const isFinal=game.completed.length+1>=game.total;
   setWorking(true);setNotice('');
   try{
-   const res=await send('/api/challenge',{stageId:game.stage.id,answer});
+   const res=await send('/api/challenge',{stageId:solved.id,answer});
    await refresh();setAnswer('');setNotice(res.message);
-  }catch(e){setNotice((e as Error).message);}
+   if(collectedTimer.current)clearTimeout(collectedTimer.current);
+   setJustCollected(solved.position);
+   collectedTimer.current=setTimeout(()=>{setJustCollected(null);collectedTimer.current=null;},2400);
+   triggerCelebration({kind:'card',position:solved.position,title:solved.title,suit:solved.suit,isFinal},1950);
+  }catch(e){setNotice((e as Error).message);triggerShake('answer');}
   finally{setWorking(false);}
  }
  async function startHunt(){
@@ -287,6 +371,7 @@ export default function Home(){
     {!game?<div className="empty-state checkpoint-stage-enter"><span>♠</span><h2>YOUR HAND IS EMPTY.</h2><p>You need a team before the cards can be dealt.</p>
       <button className="btn btn-yellow" onClick={()=>setView('register')}>Register or rejoin <ArrowRight/></button></div>
     :complete?<div className="victory-reworked checkpoint-stage-enter">
+      <Confetti/>
       <div className="victory-heading"><p>THE FINAL CARD IS YOURS</p><h1>YOU OUTSMARTED<br/><em>THE JOKER.</em></h1></div>
       <div className="victory-joker-stage">
        <JokerOrbit className="victory-joker-orbit"/>
@@ -316,7 +401,7 @@ export default function Home(){
         <div className="collection-header"><div><span className="eyebrow dark-kicker">YOUR COLLECTION</span><h2>THE {game.total}-CARD CHALLENGE</h2></div>
          <span className="completion-count">{game.completed.length} / {game.total} COLLECTED</span></div>
         <div className="progress-track"><div style={{width:`${fill}%`}}/></div>
-        <div className="cards-row">{collection.map(c=><div key={c.index} className="card-slot">
+        <div className="cards-row">{collection.map(c=><div key={c.index} className={'card-slot'+(justCollected===c.index+1?' card-slot-celebrate':'')}>
          <Card index={c.index} suit={c.suit} complete={c.done} active={c.active}/>
          <span>{c.done?'FOUND':c.active?'IN PLAY':'LOCKED'}</span>
         </div>)}</div>
@@ -351,7 +436,7 @@ export default function Home(){
           </div>
           {scanned&&!qrStageMatch&&<p className="error-note">This QR belongs to another stage. Find your current checkpoint.</p>}
           <div className="or-divider">OR USE THE BACKUP CODE</div>
-          <form onSubmit={e=>{e.preventDefault();void verify(codeInput,'backup');}} className="code-row">
+          <form onSubmit={e=>{e.preventDefault();void verify(codeInput,'backup');}} className={'code-row'+(shakeTarget==='code'?' input-shake':'')}>
            <input value={codeInput} onChange={e=>setCodeInput(e.target.value)} placeholder="8-character backup code" maxLength={20} aria-label="Checkpoint backup code"/>
            <button className="btn btn-blue" disabled={working||!codeInput.trim()}>Verify <ArrowRight size={17}/></button>
           </form>
@@ -361,7 +446,7 @@ export default function Home(){
          <div className="challenge-unlocked"><CheckCircle2 size={18}/> CHECKPOINT VERIFIED · PUZZLE UNLOCKED</div>
          <span className="eyebrow">THE JOKER ASKS…</span>
          <h3>{game.stage.question}</h3>
-         <form onSubmit={e=>{e.preventDefault();void solve();}} className="answer-row">
+         <form onSubmit={e=>{e.preventDefault();void solve();}} className={'answer-row'+(shakeTarget==='answer'?' input-shake':'')}>
           <input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Your answer goes here…" aria-label="Your puzzle answer" maxLength={150} required/>
           <button className="btn btn-yellow" disabled={working||game.paused}>Submit answer <ArrowRight size={19}/></button>
          </form>
@@ -425,6 +510,7 @@ export default function Home(){
   {overlay && <HuntDialog key={overlay} overlay={overlay} count={publicStageCount}
    collected={game?.completed ?? []} active={game?.stage?.position}
    close={() => setOverlay(null)} onJoin={() => { setOverlay(null); joinHunt(); }}/>}
+  {celebration&&<CelebrationOverlay key={celebration.kind+'-'+celebration.position} item={celebration} onDone={dismissCelebration}/>}
   {scanning&&<QrScanner onScan={onScan} onClose={()=>setScanning(false)}/>}
  </div>;
 }
