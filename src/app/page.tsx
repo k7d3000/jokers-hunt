@@ -8,7 +8,7 @@ import {
 import { captainPhoneSchema } from '@/lib/team-input';
 import QrScanner from '@/components/QrScanner';
 import { JokerArtwork, CollectionCard, CourtArtwork, LeaderboardArtwork } from '@/components/HuntArtwork';
-import { HuntDialog,HuntHeader,HuntStory,HuntTabs,suits,type HuntOverlay,type HuntView } from '@/components/HuntIntro';
+import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerOrbit,suits,useMagneticLevitation,type HuntOverlay,type HuntView } from '@/components/HuntIntro';
 
 type Stage={
  id:string;position:number;title:string;suit:string;clue:string;locationLabel:string;
@@ -61,6 +61,7 @@ export default function Home(){
  [overlay,setOverlay]=useState<HuntOverlay|null>(null),[formError,setFormError]=useState(''),
  [copied,setCopied]=useState(false),[rankPage,setRankPage]=useState(0),[rankPageSize,setRankPageSize]=useState(5);
  useEffect(()=>{const resize=()=>setRankPageSize(window.innerHeight<700?3:5);resize();window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[]);
+ const victoryMag=useMagneticLevitation<HTMLButtonElement>();
  const [pagePhase,setPagePhase]=useState<'enter'|'exit'>('enter');
  const [pageDirection,setPageDirection]=useState(1);
  const navigationTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -76,7 +77,7 @@ export default function Home(){
   setPagePhase('exit');
   navigationTimer.current=setTimeout(()=>{
    updateView(next);setPagePhase('enter');navigationTimer.current=null;
-  },220);
+  },180);
  }
  const refresh=useCallback(async()=>{
   const res=await fetch('/api/state',{cache:'no-store'}).catch(()=>null);
@@ -227,7 +228,7 @@ export default function Home(){
   const active=game?.stage?.position===i+1;
   return {index:i,done:!!collected,active,suit:collected?.suit||(active?game?.stage?.suit:suits[i%suits.length])||'★'};
  }),[game]);
- return <div className="hunt-app">
+ return <div className={'hunt-app hunt-app-' + view}>
   <HuntHeader onStory={() => setView('home')} onOrganizer={() => setOverlay('organizer')}/>
   <main key={view} className={'hunt-main hunt-main-' + view + ' page-' + pagePhase} style={{'--page-direction':pageDirection} as React.CSSProperties} aria-busy={pagePhase==='exit'}>
   {view==='home'&&<HuntStory joined={!!game && !newCode} count={publicStageCount} onJoin={joinHunt} onOverlay={setOverlay}/>}
@@ -239,7 +240,7 @@ export default function Home(){
      <h1>EVERY GREAT HUNT<br/>STARTS WITH A <em>TEAM.</em></h1>
     </div>
     <div className="join-card">
-     {newCode ? <div className="join-success">
+     {newCode ? <div key="join-success" className="join-success checkpoint-view-enter">
       <p className="hunt-label"><span aria-hidden>★︎</span> YOU&apos;RE IN THE GAME</p>
       <h2>{game?.team.name || name.trim()}</h2>
       <p>{size} players. Share this code with your teammates. Each person joins with their own name or username.</p>
@@ -258,7 +259,7 @@ export default function Home(){
        <button aria-pressed={registerMode==='new'} onClick={() => { setRegisterMode('new'); setFormError(''); }}>New team</button>
        <button aria-pressed={registerMode==='rejoin'} onClick={() => { setRegisterMode('rejoin'); setFormError(''); }}>Join / rejoin</button>
       </div>
-      <form className="hunt-form" noValidate onSubmit={event => { event.preventDefault(); void register(); }}>
+      <form key={registerMode} className="hunt-form checkpoint-view-enter" noValidate onSubmit={event => { event.preventDefault(); void register(); }}>
        <label>TEAM NAME<input value={name} onChange={event => { setName(event.target.value); setFormError(''); }} placeholder="The Wild Cards" maxLength={45}/></label>
        {registerMode==='new' ? <>
         <label>CAPTAIN&apos;S NAME OR USERNAME<input value={leader} onChange={event => { setLeader(event.target.value); setFormError(''); }} placeholder="Your name" maxLength={70} autoComplete="name"/></label>
@@ -285,13 +286,20 @@ export default function Home(){
   </section>}
   {view==='game'&&<section className="inner-page game-page">
    <div className="layout-wide">
-    {!game?<div className="empty-state"><span>♠</span><h2>YOUR HAND IS EMPTY.</h2><p>You need a team before the cards can be dealt.</p>
+    {!game?<div className="empty-state checkpoint-stage-enter"><span>♠</span><h2>YOUR HAND IS EMPTY.</h2><p>You need a team before the cards can be dealt.</p>
       <button className="btn btn-yellow" onClick={()=>setView('register')}>Register or rejoin <ArrowRight/></button></div>
-    :complete?<div className="victory-reworked">
+    :complete?<div className="victory-reworked checkpoint-stage-enter">
       <div className="victory-heading"><p>THE FINAL CARD IS YOURS</p><h1>YOU OUTSMARTED<br/><em>THE JOKER.</em></h1></div>
-      <button className="victory-joker" aria-label="Flip your winning Joker card" aria-pressed={victoryFlipped} onClick={()=>setVictoryFlipped(v=>!v)}>
-       <span className="victory-joker-inner"><span className="victory-joker-front"><JokerArtwork/></span><span className="victory-joker-back"><b>HUNT<br/>COMPLETE.</b><strong>{game.team.name}</strong><small>THE JOKER CONCEDES.</small></span></span>
-      </button>
+      <div className="victory-joker-stage">
+       <JokerOrbit className="victory-joker-orbit"/>
+       <button ref={victoryMag.ref} className="victory-joker" aria-label="Flip your winning Joker card" aria-pressed={victoryFlipped}
+        onPointerMove={victoryMag.onPointerMove} onPointerLeave={victoryMag.onPointerLeave} onBlur={victoryMag.onBlur}
+        onClick={()=>setVictoryFlipped(v=>!v)}>
+        <span className="joker-mag">
+         <span className="victory-joker-inner"><span className="victory-joker-front"><JokerArtwork/></span><span className="victory-joker-back"><b>HUNT<br/>COMPLETE.</b><strong>{game.team.name}</strong><small>THE JOKER CONCEDES.</small></span></span>
+        </span>
+       </button>
+      </div>
       <p className="victory-flip-prompt">Tap the Joker to turn your final card.</p>
       <div className="victory-result"><div><span>YOU FINISHED IN</span><strong>{result?.elapsedSeconds!=null?duration(result.elapsedSeconds):'Checking time…'}</strong></div><div><span>CURRENT PLACE</span><strong>{result?'#'+result.rank:'Checking…'}</strong></div></div>
       <p className="victory-team-name">{game.team.name}</p>
@@ -316,14 +324,14 @@ export default function Home(){
          <span>{c.done?'FOUND':c.active?'IN PLAY':'LOCKED'}</span>
         </div>)}</div>
        </div>
-       {game.notStarted&&<div className="start-panel">
+       {game.notStarted&&<div className="start-panel checkpoint-stage-enter">
         <span className="eyebrow dark-kicker">★ YOUR DECK IS READY</span>
         <h2>READY TO START THE CLOCK?</h2>
         <p>Start when your team is ready. Your timer begins then.</p>
         <button className="btn btn-yellow" disabled={working||game.paused} onClick={()=>void startHunt()}>
          {working?'Preparing the deck…':'Begin the hunt'} <ArrowRight size={19}/></button>
        </div>}
-       {game.stage&&<div className={"stage-panel hunt-panel-"+huntPanel}>
+       {game.stage&&<div key={game.stage.id} className={"stage-panel checkpoint-stage-enter hunt-panel-"+huntPanel}>
         <div className="stage-head"><div className="stage-number">0{game.stage.position}</div>
          <div><span className="eyebrow">YOUR CURRENT MISSION</span><h2>{game.stage.title}</h2></div>
         <div className="stage-suit" aria-hidden>{game.stage.suit+'\uFE0E'}</div></div>
@@ -331,17 +339,17 @@ export default function Home(){
          <button aria-pressed={huntPanel==='clue'} onClick={()=>setHuntPanel('clue')}><Eye size={15}/> The clue</button>
          <button aria-pressed={huntPanel==='checkpoint'} onClick={()=>setHuntPanel('checkpoint')}><ScanLine size={15}/>{game.stage.checkpointVerified?'The puzzle':'Checkpoint'}</button>
         </div>
-        {huntPanel==='clue'&&<div className="mission-clue"><div className="clue-box"><span><Eye size={17}/> THE JOKER&apos;S CLUE</span><p>“{game.stage.clue}”</p></div>
+        {huntPanel==='clue'&&<div key={'clue-'+game.stage.id} className="mission-clue checkpoint-view-enter"><div className="clue-box"><span><Eye size={17}/> THE JOKER&apos;S CLUE</span><p>“{game.stage.clue}”</p></div>
          <div className="mission-clue-actions"><button className="btn btn-blue" onClick={()=>setHuntPanel('checkpoint')}>{game.stage.checkpointVerified?'Open puzzle':'At the checkpoint?'} <ArrowRight size={16}/></button></div>
         </div>}
         <div className="location-line"><Flag size={19}/><span>{game.stage.locationLabel}</span></div>
-        {huntPanel==='checkpoint'&&(!game.stage.checkpointVerified?<div className="checkpoint-area">
+        {huntPanel==='checkpoint'&&(!game.stage.checkpointVerified?<div key={'checkpoint-'+game.stage.id} className="checkpoint-area checkpoint-view-enter">
          <div className="checkpoint-title"><ScanLine/><div><h3>FIND THE CHECKPOINT.</h3>
           <p>{game.stage.staffOnly?'This stage needs an organizer to verify your arrival.':"Scan the QR or enter its backup code."}</p></div></div>
          {!game.stage.staffOnly&&<>
           <div className="scan-actions">
            <button className="btn btn-blue" onClick={()=>setScanning(true)}><ScanLine size={20}/> Scan QR with camera</button>
-           {scanned&&<button className="btn btn-yellow" disabled={working||!qrStageMatch} onClick={()=>void verify(scanned,'qr')}>
+           {scanned&&<button className="btn btn-yellow checkpoint-pop-in" disabled={working||!qrStageMatch} onClick={()=>void verify(scanned,'qr')}>
             <Check size={17}/> Verify scanned QR</button>}
           </div>
           {scanned&&!qrStageMatch&&<p className="error-note">This QR belongs to another stage. Find your current checkpoint.</p>}
@@ -352,7 +360,7 @@ export default function Home(){
           </form>
          </>}
          <p className="help-text"><HelpCircle size={17}/> Missing QR? Ask checkpoint staff.</p>
-        </div>:<div className="challenge-panel">
+        </div>:<div key={'challenge-'+game.stage.id} className="challenge-panel checkpoint-unlock-enter">
          <div className="challenge-unlocked"><CheckCircle2 size={18}/> CHECKPOINT VERIFIED · PUZZLE UNLOCKED</div>
          <span className="eyebrow">THE JOKER ASKS…</span>
          <h3>{game.stage.question}</h3>

@@ -1120,3 +1120,331 @@ button.team-admin-card { text-align: left; }
 .hunt-app .hunt-main-game .game-timer { width:max-content; min-width:max-content; padding:8px 9px; gap:6px; flex:none; }
 .hunt-app .hunt-main-game .game-timer>svg { flex:none; }
 .hunt-app .hunt-main-game .game-timer strong { display:block; white-space:nowrap; font:800 17px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace; font-variant-numeric:tabular-nums; letter-spacing:0; }
+
+/* Rotating dashed Joker orbit, magnetic-levitation hover, and smooth page/button/checkpoint transitions. */
+.deck-orbit {
+ top: 48%;
+ width: min(90cqw, 98cqh);
+ border: 0;
+ color: rgba(255, 247, 228, 0.68);
+ pointer-events: none;
+ animation: deck-spin 26s linear infinite;
+ transition: color 300ms ease, transform 420ms var(--enter-ease);
+}
+.joker-orbit-svg {
+ display: block;
+ width: 100%;
+ height: 100%;
+ overflow: visible;
+}
+.story-deck:has(.joker-flip:hover) .deck-orbit,
+.story-deck:has(.joker-flip:focus-visible) .deck-orbit {
+ color: rgba(255, 213, 47, 0.9);
+ transform: scale(1.045);
+}
+
+.victory-joker-stage {
+ position: relative;
+ display: grid;
+ place-items: center;
+ flex: none;
+ isolation: isolate;
+ padding: 10px;
+}
+.victory-joker-orbit {
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ width: min(132%, 44dvh);
+ aspect-ratio: 1;
+ translate: -50% -50%;
+ color: rgba(185, 68, 111, 0.56);
+ pointer-events: none;
+ z-index: 0;
+ animation: deck-spin 26s linear infinite;
+ transition: color 300ms ease, transform 420ms var(--enter-ease);
+}
+.victory-joker-stage:has(.victory-joker:hover) .victory-joker-orbit,
+.victory-joker-stage:has(.victory-joker:focus-visible) .victory-joker-orbit {
+ color: rgba(20, 111, 169, 0.78);
+ transform: scale(1.045);
+}
+.victory-joker {
+ position: relative;
+ z-index: 1;
+}
+
+.joker-flip {
+ perspective: 960px;
+}
+.joker-mag {
+ display: block;
+ position: relative;
+ width: 100%;
+ height: 100%;
+ transform-style: preserve-3d;
+ transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0)
+  rotateX(var(--mag-rx, 0deg))
+  rotateY(var(--mag-ry, 0deg))
+  scale(var(--mag-scale, 1));
+ will-change: transform;
+}
+.joker-flip:focus-visible:not([data-levitating='true']) .joker-mag,
+.victory-joker:focus-visible:not([data-levitating='true']) .joker-mag {
+ transform: translate3d(0, -8px, 0) scale(1.03);
+ transition: transform 320ms var(--enter-ease);
+}
+.joker-flip-face,
+.victory-joker-front,
+.victory-joker-back {
+ transition: box-shadow 360ms var(--enter-ease);
+}
+.joker-flip-face::after,
+.victory-joker-front::after,
+.victory-joker-back::after {
+ content: '';
+ position: absolute;
+ inset: 0;
+ border-radius: inherit;
+ pointer-events: none;
+ opacity: 0;
+ background: radial-gradient(circle at var(--mag-gx, 50%) var(--mag-gy, 50%), rgba(255, 255, 255, 0.34), transparent 58%);
+ transition: opacity 260ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+ .joker-flip:hover .joker-flip-face,
+ .joker-flip[data-levitating='true'] .joker-flip-face {
+  box-shadow: 0 24px 36px -10px rgba(13, 43, 71, 0.52), 0 10px 18px -6px rgba(13, 43, 71, 0.28);
+ }
+ .victory-joker:hover .victory-joker-front,
+ .victory-joker:hover .victory-joker-back,
+ .victory-joker[data-levitating='true'] .victory-joker-front,
+ .victory-joker[data-levitating='true'] .victory-joker-back {
+  box-shadow: 0 22px 34px -10px rgba(19, 29, 42, 0.32), 0 8px 16px -6px rgba(185, 68, 111, 0.22);
+ }
+ .joker-flip:hover .joker-flip-face::after,
+ .joker-flip[data-levitating='true'] .joker-flip-face::after,
+ .victory-joker:hover .victory-joker-front::after,
+ .victory-joker:hover .victory-joker-back::after,
+ .victory-joker[data-levitating='true'] .victory-joker-front::after,
+ .victory-joker[data-levitating='true'] .victory-joker-back::after {
+  opacity: 1;
+ }
+}
+
+/* Smooth page transitions */
+.hunt-app {
+ transition: background-color 260ms ease;
+}
+.hunt-app-leaderboard,
+.hunt-app-game {
+ background: var(--cream);
+}
+.hunt-main {
+ will-change: transform, opacity;
+}
+.hunt-main.page-enter {
+ animation: hunt-page-in 380ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.hunt-main.page-exit {
+ animation: hunt-page-out 180ms cubic-bezier(.32, 0, .67, 0) both;
+ pointer-events: none;
+}
+@keyframes hunt-page-in {
+ from { opacity: 0; transform: translateX(calc(var(--page-direction, 1) * 32px)) scale(.992); }
+ to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes hunt-page-out {
+ from { opacity: 1; transform: translateX(0) scale(1); }
+ to { opacity: 0; transform: translateX(calc(var(--page-direction, 1) * -24px)) scale(.992); }
+}
+.hunt-tabs button::before {
+ content: '';
+ position: absolute;
+ inset: 0 0 auto;
+ height: 4px;
+ background: var(--yellow);
+ transform: scaleX(0);
+ opacity: 0;
+ transition: transform 260ms var(--enter-ease), opacity 200ms ease;
+}
+.hunt-tabs button[aria-current='page']::before {
+ transform: scaleX(1);
+ opacity: 1;
+}
+.hunt-dialog::backdrop {
+ animation: hunt-backdrop-in 240ms ease both;
+}
+@keyframes hunt-backdrop-in {
+ from { opacity: 0; }
+ to { opacity: 1; }
+}
+
+/* Smooth button transitions across player and organizer screens */
+.hunt-button,
+:is(.game-page, .admin-shell, .admin-login-screen) .btn {
+ transition:
+  transform 200ms var(--enter-ease),
+  box-shadow 200ms var(--enter-ease),
+  background-color 180ms ease,
+  border-color 180ms ease,
+  color 180ms ease,
+  opacity 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+ .hunt-yellow:hover:not(:disabled) {
+  transform: translateY(-2.5px);
+  box-shadow: 7px 7px 0 var(--ink);
+  background-color: #ffde52;
+ }
+ .story-actions .hunt-yellow:hover:not(:disabled) {
+  box-shadow: 7px 7px 0 #0d2b4780;
+ }
+ .hunt-blue:hover:not(:disabled) {
+  transform: translateY(-2.5px);
+  box-shadow: 7px 7px 0 var(--ink);
+  background-color: #1b7db8;
+ }
+ .hunt-ghost:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: rgba(255, 247, 228, 0.14);
+  border-color: var(--cream);
+ }
+ .hunt-outline:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: rgba(20, 111, 169, 0.09);
+  box-shadow: 3px 3px 0 var(--ink);
+ }
+ :is(.game-page, .admin-shell, .admin-login-screen) .btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 5px 5px 0 rgba(19, 29, 42, 0.22);
+ }
+}
+.hunt-yellow:active:not(:disabled),
+.hunt-blue:active:not(:disabled) {
+ transform: translate(3px, 3px) scale(.985);
+ box-shadow: 1px 1px 0 var(--ink);
+}
+.hunt-ghost:active:not(:disabled),
+.hunt-outline:active:not(:disabled) {
+ transform: scale(.97);
+ box-shadow: none;
+}
+:is(.game-page, .admin-shell, .admin-login-screen) .btn:active:not(:disabled) {
+ transform: translate(2px, 2px) scale(.98);
+ box-shadow: 1px 1px 0 rgba(19, 29, 42, 0.22);
+}
+
+.hunt-organizer,
+.hunt-brand,
+.hunt-dialog-close,
+.hunt-refresh,
+.join-segment button,
+.join-stepper button,
+.mission-tabs button,
+.rank-pagination button,
+.admin-tabs button,
+.admin-row-controls button,
+.status-button,
+.staff-reason-choices button {
+ transition:
+  transform 180ms var(--enter-ease),
+  background-color 180ms ease,
+  border-color 180ms ease,
+  color 180ms ease,
+  box-shadow 180ms ease,
+  opacity 180ms ease;
+}
+.hunt-organizer:active:not(:disabled),
+.hunt-dialog-close:active:not(:disabled),
+.hunt-refresh:active:not(:disabled),
+.join-stepper button:active:not(:disabled),
+.rank-pagination button:active:not(:disabled),
+.admin-row-controls button:active:not(:disabled) {
+ transform: scale(.95);
+}
+
+/* Smooth checkpoint, stage, card, and toast transitions */
+.checkpoint-stage-enter {
+ animation: checkpoint-stage-in 360ms var(--enter-ease) both;
+}
+.checkpoint-view-enter {
+ animation: checkpoint-view-in 260ms var(--enter-ease) both;
+}
+.checkpoint-unlock-enter {
+ animation: checkpoint-unlock-in 340ms var(--enter-ease) both;
+}
+.checkpoint-pop-in {
+ animation: checkpoint-pop 280ms var(--enter-ease) both;
+}
+.challenge-unlocked {
+ animation: checkpoint-pop 340ms 80ms var(--enter-ease) both;
+}
+.collection-tile {
+ transition: transform 320ms var(--enter-ease), filter 320ms ease, opacity 280ms ease;
+}
+.tile-collected {
+ animation: card-collect-pop 420ms var(--enter-ease) both;
+}
+.progress-track > div {
+ transition: width 650ms var(--enter-ease);
+}
+.toast {
+ animation: toast-enter 280ms var(--enter-ease) both;
+}
+
+@keyframes checkpoint-stage-in {
+ from { opacity: 0; transform: translateY(14px) scale(.99); }
+ to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes checkpoint-view-in {
+ from { opacity: 0; transform: translateY(8px); }
+ to { opacity: 1; transform: translateY(0); }
+}
+@keyframes checkpoint-unlock-in {
+ from { opacity: 0; transform: translateY(12px) scale(.985); }
+ to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes checkpoint-pop {
+ from { opacity: 0; transform: scale(.94); }
+ to { opacity: 1; transform: scale(1); }
+}
+@keyframes card-collect-pop {
+ 0% { transform: scale(.92); }
+ 60% { transform: scale(1.06); }
+ 100% { transform: scale(1); }
+}
+@keyframes toast-enter {
+ from { opacity: 0; transform: translateY(12px); }
+ to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .deck-orbit,
+ .victory-joker-orbit,
+ .checkpoint-stage-enter,
+ .checkpoint-view-enter,
+ .checkpoint-unlock-enter,
+ .checkpoint-pop-in,
+ .challenge-unlocked,
+ .tile-collected,
+ .toast,
+ .hunt-dialog::backdrop {
+  animation: none !important;
+ }
+ .joker-mag,
+ .hunt-app,
+ .hunt-button,
+ .btn,
+ .hunt-tabs button::before,
+ .deck-orbit,
+ .victory-joker-orbit,
+ .collection-tile,
+ .progress-track > div {
+  transition: none !important;
+ }
+ .joker-mag {
+  transform: none !important;
+ }
+}
+

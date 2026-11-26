@@ -42,10 +42,101 @@ export function HuntTabs({ view, joined, navigate }: {
  </nav>;
 }
 
+export function useMagneticLevitation<T extends HTMLElement>() {
+ const ref = useRef<T>(null);
+ const frame = useRef<number | null>(null);
+ const state = useRef({
+  x: 0, y: 0, rx: 0, ry: 0, scale: 1, gx: 50, gy: 50,
+  tx: 0, ty: 0, trx: 0, try: 0, tscale: 1, tgx: 50, tgy: 50
+ });
+
+ useEffect(() => () => {
+  if (frame.current !== null) cancelAnimationFrame(frame.current);
+ }, []);
+
+ function run() {
+  const node = ref.current;
+  if (!node) { frame.current = null; return; }
+  const s = state.current;
+  const ease = 0.14;
+  s.x += (s.tx - s.x) * ease;
+  s.y += (s.ty - s.y) * ease;
+  s.rx += (s.trx - s.rx) * ease;
+  s.ry += (s.try - s.ry) * ease;
+  s.scale += (s.tscale - s.scale) * ease;
+  s.gx += (s.tgx - s.gx) * ease;
+  s.gy += (s.tgy - s.gy) * ease;
+
+  node.style.setProperty('--mag-x', s.x.toFixed(2) + 'px');
+  node.style.setProperty('--mag-y', s.y.toFixed(2) + 'px');
+  node.style.setProperty('--mag-rx', s.rx.toFixed(2) + 'deg');
+  node.style.setProperty('--mag-ry', s.ry.toFixed(2) + 'deg');
+  node.style.setProperty('--mag-scale', s.scale.toFixed(4));
+  node.style.setProperty('--mag-gx', s.gx.toFixed(1) + '%');
+  node.style.setProperty('--mag-gy', s.gy.toFixed(1) + '%');
+
+  const settled =
+   Math.abs(s.tx - s.x) < 0.02 &&
+   Math.abs(s.ty - s.y) < 0.02 &&
+   Math.abs(s.trx - s.rx) < 0.02 &&
+   Math.abs(s.try - s.ry) < 0.02 &&
+   Math.abs(s.tscale - s.scale) < 0.0005;
+
+  if (settled) {
+   frame.current = null;
+  } else {
+   frame.current = requestAnimationFrame(run);
+  }
+ }
+
+ function canLevitate(event: React.PointerEvent<T>) {
+  if (event.pointerType === 'touch') return false;
+  if (typeof window === 'undefined') return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+ }
+
+ function onPointerMove(event: React.PointerEvent<T>) {
+  if (!canLevitate(event) || !ref.current) return;
+  const rect = ref.current.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
+  const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
+  const s = state.current;
+  s.tx = nx * 9;
+  s.ty = ny * 7 - 12;
+  s.trx = -ny * 8.5;
+  s.try = nx * 9.5;
+  s.tscale = 1.045;
+  s.tgx = 50 + nx * 32;
+  s.tgy = 50 + ny * 32;
+  ref.current.dataset.levitating = 'true';
+  if (frame.current === null) frame.current = requestAnimationFrame(run);
+ }
+
+ function onPointerLeave() {
+  const s = state.current;
+  s.tx = 0; s.ty = 0; s.trx = 0; s.try = 0; s.tscale = 1; s.tgx = 50; s.tgy = 50;
+  if (ref.current) delete ref.current.dataset.levitating;
+  if (frame.current === null) frame.current = requestAnimationFrame(run);
+ }
+
+ return { ref, onPointerMove, onPointerLeave, onBlur: onPointerLeave };
+}
+
+export function JokerOrbit({ className }: { className: string }) {
+ return <div className={className} aria-hidden="true">
+  <svg viewBox="0 0 240 240" className="joker-orbit-svg">
+   <circle cx="120" cy="120" r="113" fill="none" stroke="currentColor" strokeWidth="2.25" strokeDasharray="11 9" strokeLinecap="round"/>
+  </svg>
+ </div>;
+}
+
 export function HuntStory({ joined, count, onJoin, onOverlay }: {
  joined: boolean; count: number; onJoin: () => void; onOverlay: (overlay: HuntOverlay) => void;
 }) {
  const [flipped, setFlipped] = useState(false);
+ const mag = useMagneticLevitation<HTMLButtonElement>();
  return <section className="hunt-story hunt-grid">
   <div className="story-frame">
    <div className="story-heading">
@@ -56,17 +147,20 @@ export function HuntStory({ joined, count, onJoin, onOverlay }: {
    </div>
    <div className="story-deal">
     <div className="story-deck">
-     <div className="deck-orbit" aria-hidden/>
+     <JokerOrbit className="deck-orbit"/>
      <span className="deck-spark deck-spark-top" aria-hidden>✦</span>
      <span className="deck-spark deck-spark-bottom" aria-hidden>✧</span>
      <div className="deck-side deck-left" aria-hidden><CourtArtwork rank="Q" suit="♠"/></div>
      <div className="deck-side deck-right" aria-hidden><CourtArtwork rank="K" suit="♦"/></div>
-     <button className="joker-flip" type="button" aria-label="Flip the Joker card" aria-pressed={flipped}
+     <button ref={mag.ref} className="joker-flip" type="button" aria-label="Flip the Joker card" aria-pressed={flipped}
+      onPointerMove={mag.onPointerMove} onPointerLeave={mag.onPointerLeave} onBlur={mag.onBlur}
       onClick={() => setFlipped(!flipped)}>
-      <span className="joker-flip-inner">
-       <span className="joker-flip-face" aria-hidden={flipped}><JokerArtwork/></span>
-       <span className="joker-flip-face joker-flip-back" aria-hidden={!flipped}>
-        <span className="back-star" aria-hidden>✦</span><strong>EVERY CARD<br/>HOLDS A CLUE.</strong><small>TAP TO TURN BACK</small>
+      <span className="joker-mag">
+       <span className="joker-flip-inner">
+        <span className="joker-flip-face" aria-hidden={flipped}><JokerArtwork/></span>
+        <span className="joker-flip-face joker-flip-back" aria-hidden={!flipped}>
+         <span className="back-star" aria-hidden>✦</span><strong>EVERY CARD<br/>HOLDS A CLUE.</strong><small>TAP TO TURN BACK</small>
+        </span>
        </span>
       </span>
      </button>
