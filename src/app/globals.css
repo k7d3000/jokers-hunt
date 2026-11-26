@@ -337,8 +337,7 @@ h1,h2,h3,h4,p {margin-top:0;}
  .admin-edit-modal {max-height:92vh;}
 }
 @media(prefers-reduced-motion:reduce) {
- .final-reveal-card {transform:rotateY(180deg)!important;}
- *,*:before,*:after {animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important;}
+ html {scroll-behavior:auto;}
 }
 @media print {
  @page {size:A4;margin:12mm;}

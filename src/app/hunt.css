@@ -580,10 +580,6 @@ button, select { user-select: none; }
  .hunt-main-home { overflow-y: auto; overscroll-behavior: contain; }
  .story-frame { min-height: 370px; }
 }
-@media (prefers-reduced-motion: reduce) {
- .hunt-app *, .hunt-app *::before, .hunt-app *::after { animation: none !important; transition: none !important; }
- .hunt-app .final-reveal-card { transform: rotateY(180deg); }
-}
 @media print {
  .hunt-app { display: block; height: auto; background: white; }
  .hunt-app .hunt-main { overflow: visible; }
@@ -636,10 +632,6 @@ button.team-admin-card { text-align: left; }
 .recovery-code > b { font-size: 23px; letter-spacing: .06em; }
 .delete-team-dialog h2 { overflow-wrap: anywhere; margin-top: 12px; }
 .delete-team-dialog::backdrop { background: #0d2b47cc; }
-@media (prefers-reduced-motion: reduce) {
- .admin-body { animation: none; }
- ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-}
 
 .join-code strong { white-space: nowrap; font-size: clamp(23px, 6vw, 32px); letter-spacing: .07em; }
 .hunt-form label small { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: 0; text-transform: none; }
@@ -668,10 +660,6 @@ button.team-admin-card { text-align: left; }
 .join-card .hunt-form > .hunt-button:focus-visible {
  outline: 3px solid var(--pink-text);
  outline-offset: 5px;
-}
-@media (prefers-reduced-motion: reduce) {
- .join-card .hunt-form > .hunt-button { transition: none; }
- .join-card .hunt-form > .hunt-button:is(:hover, :active):not(:disabled) { transform: none; }
 }
 
 /* A celebratory card-table setting for the standings. */
@@ -1064,7 +1052,6 @@ button.team-admin-card { text-align: left; }
  .victory-reworked .victory-certificate { display:block!important; max-width:170mm; width:100%; margin:10mm auto!important; }
  .victory-reworked { display:block; height:auto; }
 }
-@media (prefers-reduced-motion:reduce) { .victory-joker-inner,.collection-tile { transition:none; } }
 .checkpoint-poster { padding:clamp(22px,3vw,36px); }
 @media print {
  .admin-shell:has(.print-only-sheet)>:not(.print-only-sheet) { display:none!important; }
@@ -1121,26 +1108,31 @@ button.team-admin-card { text-align: left; }
 .hunt-app .hunt-main-game .game-timer>svg { flex:none; }
 .hunt-app .hunt-main-game .game-timer strong { display:block; white-space:nowrap; font:800 17px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace; font-variant-numeric:tabular-nums; letter-spacing:0; }
 
-/* Rotating dashed Joker orbit, magnetic-levitation hover, and smooth page/button/checkpoint transitions. */
+/* Clockwise dashed Joker orbit, 24/7 levitation float, clean 3D flip, and smooth page/button/checkpoint transitions. */
 .deck-orbit {
+ position: absolute;
  top: 48%;
+ left: 50%;
  width: min(90cqw, 98cqh);
+ aspect-ratio: 1;
+ translate: none;
+ transform: translate(-50%, -50%);
  border: 0;
- color: rgba(255, 247, 228, 0.68);
+ color: rgba(255, 247, 228, 0.72);
  pointer-events: none;
- animation: deck-spin 26s linear infinite;
- transition: color 300ms ease, transform 420ms var(--enter-ease);
+ animation: none;
 }
 .joker-orbit-svg {
  display: block;
  width: 100%;
  height: 100%;
  overflow: visible;
+ transform-origin: 50% 50%;
+ animation: joker-orbit-spin 22s linear infinite;
 }
-.story-deck:has(.joker-flip:hover) .deck-orbit,
-.story-deck:has(.joker-flip:focus-visible) .deck-orbit {
- color: rgba(255, 213, 47, 0.9);
- transform: scale(1.045);
+@keyframes joker-orbit-spin {
+ from { transform: rotate(0deg); }
+ to { transform: rotate(360deg); }
 }
 
 .victory-joker-stage {
@@ -1157,79 +1149,102 @@ button.team-admin-card { text-align: left; }
  left: 50%;
  width: min(132%, 44dvh);
  aspect-ratio: 1;
- translate: -50% -50%;
+ translate: none;
+ transform: translate(-50%, -50%);
  color: rgba(185, 68, 111, 0.56);
  pointer-events: none;
  z-index: 0;
- animation: deck-spin 26s linear infinite;
- transition: color 300ms ease, transform 420ms var(--enter-ease);
+ animation: none;
 }
-.victory-joker-stage:has(.victory-joker:hover) .victory-joker-orbit,
-.victory-joker-stage:has(.victory-joker:focus-visible) .victory-joker-orbit {
- color: rgba(20, 111, 169, 0.78);
- transform: scale(1.045);
+
+/* 24/7 continuous magnetic-levitation / breathing float */
+.joker-levitate {
+ position: absolute;
+ top: 48%;
+ left: 50%;
+ z-index: 1;
+ height: min(88cqh, 71cqw);
+ aspect-ratio: 150 / 218;
+ translate: -50% -50%;
+ animation: joker-levitate 3.4s ease-in-out infinite;
+}
+.victory-joker-levitate {
+ position: relative;
+ z-index: 1;
+ animation: joker-levitate 3.4s ease-in-out infinite;
+}
+@keyframes joker-levitate {
+ 0%, 100% { transform: translate3d(0, 5px, 0) scale(0.992); }
+ 50% { transform: translate3d(0, -11px, 0) scale(1.018); }
+}
+@keyframes joker-levitate-shadow {
+ 0%, 100% { box-shadow: 5px 8px 14px rgba(13, 43, 71, 0.42), 4px 5px 0 rgba(13, 43, 71, 0.34); }
+ 50% { box-shadow: 0 24px 32px -6px rgba(13, 43, 71, 0.38), 4px 12px 0 rgba(13, 43, 71, 0.14); }
+}
+@keyframes victory-levitate-shadow {
+ 0%, 100% { box-shadow: 5px 7px 14px rgba(23, 52, 75, 0.24), 4px 5px 0 rgba(23, 52, 75, 0.2); }
+ 50% { box-shadow: 0 22px 28px -6px rgba(23, 52, 75, 0.28), 4px 10px 0 rgba(23, 52, 75, 0.1); }
+}
+
+/* Clean 3D card flip animation */
+.joker-flip {
+ position: relative;
+ top: auto;
+ left: auto;
+ translate: none;
+ width: 100%;
+ height: 100%;
+ aspect-ratio: auto;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ perspective: 1100px;
+ animation: none;
 }
 .victory-joker {
  position: relative;
- z-index: 1;
+ perspective: 1100px;
 }
-
-.joker-flip {
- perspective: 960px;
-}
-.joker-mag {
+.joker-flip-inner,
+.victory-joker-inner,
+.preview-card-inner {
  display: block;
  position: relative;
  width: 100%;
  height: 100%;
  transform-style: preserve-3d;
- transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0)
-  rotateX(var(--mag-rx, 0deg))
-  rotateY(var(--mag-ry, 0deg))
-  scale(var(--mag-scale, 1));
- will-change: transform;
+ -webkit-transform-style: preserve-3d;
+ transition: transform 700ms cubic-bezier(.4, .12, .2, 1);
+ transform: rotateY(0deg);
 }
-.joker-flip:focus-visible:not([data-levitating='true']) .joker-mag,
-.victory-joker:focus-visible:not([data-levitating='true']) .joker-mag {
- transform: translate3d(0, -8px, 0) scale(1.03);
- transition: transform 320ms var(--enter-ease);
+.joker-flip[aria-pressed='true'] .joker-flip-inner,
+.victory-joker[aria-pressed='true'] .victory-joker-inner,
+.preview-card[aria-pressed='true'] .preview-card-inner {
+ transform: rotateY(180deg);
 }
 .joker-flip-face,
 .victory-joker-front,
+.victory-joker-back,
+.preview-face {
+ backface-visibility: hidden;
+ -webkit-backface-visibility: hidden;
+}
+.joker-flip-front,
+.victory-joker-front,
+.preview-front {
+ transform: rotateY(0deg);
+}
+.joker-flip-back,
+.victory-joker-back,
+.preview-back {
+ transform: rotateY(180deg);
+}
+.joker-flip-face {
+ animation: joker-levitate-shadow 3.4s ease-in-out infinite;
+}
+.victory-joker-front,
 .victory-joker-back {
- transition: box-shadow 360ms var(--enter-ease);
-}
-.joker-flip-face::after,
-.victory-joker-front::after,
-.victory-joker-back::after {
- content: '';
- position: absolute;
- inset: 0;
- border-radius: inherit;
- pointer-events: none;
- opacity: 0;
- background: radial-gradient(circle at var(--mag-gx, 50%) var(--mag-gy, 50%), rgba(255, 255, 255, 0.34), transparent 58%);
- transition: opacity 260ms ease;
-}
-@media (hover: hover) and (pointer: fine) {
- .joker-flip:hover .joker-flip-face,
- .joker-flip[data-levitating='true'] .joker-flip-face {
-  box-shadow: 0 24px 36px -10px rgba(13, 43, 71, 0.52), 0 10px 18px -6px rgba(13, 43, 71, 0.28);
- }
- .victory-joker:hover .victory-joker-front,
- .victory-joker:hover .victory-joker-back,
- .victory-joker[data-levitating='true'] .victory-joker-front,
- .victory-joker[data-levitating='true'] .victory-joker-back {
-  box-shadow: 0 22px 34px -10px rgba(19, 29, 42, 0.32), 0 8px 16px -6px rgba(185, 68, 111, 0.22);
- }
- .joker-flip:hover .joker-flip-face::after,
- .joker-flip[data-levitating='true'] .joker-flip-face::after,
- .victory-joker:hover .victory-joker-front::after,
- .victory-joker:hover .victory-joker-back::after,
- .victory-joker[data-levitating='true'] .victory-joker-front::after,
- .victory-joker[data-levitating='true'] .victory-joker-back::after {
-  opacity: 1;
- }
+ animation: victory-levitate-shadow 3.4s ease-in-out infinite;
 }
 
 /* Smooth page transitions */
@@ -1244,19 +1259,19 @@ button.team-admin-card { text-align: left; }
  will-change: transform, opacity;
 }
 .hunt-main.page-enter {
- animation: hunt-page-in 380ms cubic-bezier(.22, 1, .36, 1) both;
+ animation: hunt-page-in 400ms cubic-bezier(.22, 1, .36, 1) both;
 }
 .hunt-main.page-exit {
- animation: hunt-page-out 180ms cubic-bezier(.32, 0, .67, 0) both;
+ animation: hunt-page-out 180ms cubic-bezier(.4, 0, 1, 1) both;
  pointer-events: none;
 }
 @keyframes hunt-page-in {
- from { opacity: 0; transform: translateX(calc(var(--page-direction, 1) * 32px)) scale(.992); }
- to { opacity: 1; transform: translateX(0) scale(1); }
+ from { opacity: 0; transform: translate3d(calc(var(--page-direction, 1) * 44px), 0, 0) scale(.985); }
+ to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes hunt-page-out {
- from { opacity: 1; transform: translateX(0) scale(1); }
- to { opacity: 0; transform: translateX(calc(var(--page-direction, 1) * -24px)) scale(.992); }
+ from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+ to { opacity: 0; transform: translate3d(calc(var(--page-direction, 1) * -32px), 0, 0) scale(.985); }
 }
 .hunt-tabs button::before {
  content: '';
@@ -1417,34 +1432,5 @@ button.team-admin-card { text-align: left; }
 @keyframes toast-enter {
  from { opacity: 0; transform: translateY(12px); }
  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
- .deck-orbit,
- .victory-joker-orbit,
- .checkpoint-stage-enter,
- .checkpoint-view-enter,
- .checkpoint-unlock-enter,
- .checkpoint-pop-in,
- .challenge-unlocked,
- .tile-collected,
- .toast,
- .hunt-dialog::backdrop {
-  animation: none !important;
- }
- .joker-mag,
- .hunt-app,
- .hunt-button,
- .btn,
- .hunt-tabs button::before,
- .deck-orbit,
- .victory-joker-orbit,
- .collection-tile,
- .progress-track > div {
-  transition: none !important;
- }
- .joker-mag {
-  transform: none !important;
- }
 }
 

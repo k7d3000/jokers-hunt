@@ -8,7 +8,7 @@ import {
 import { captainPhoneSchema } from '@/lib/team-input';
 import QrScanner from '@/components/QrScanner';
 import { JokerArtwork, CollectionCard, CourtArtwork, LeaderboardArtwork } from '@/components/HuntArtwork';
-import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerOrbit,suits,useMagneticLevitation,type HuntOverlay,type HuntView } from '@/components/HuntIntro';
+import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerOrbit,suits,type HuntOverlay,type HuntView } from '@/components/HuntIntro';
 
 type Stage={
  id:string;position:number;title:string;suit:string;clue:string;locationLabel:string;
@@ -61,19 +61,17 @@ export default function Home(){
  [overlay,setOverlay]=useState<HuntOverlay|null>(null),[formError,setFormError]=useState(''),
  [copied,setCopied]=useState(false),[rankPage,setRankPage]=useState(0),[rankPageSize,setRankPageSize]=useState(5);
  useEffect(()=>{const resize=()=>setRankPageSize(window.innerHeight<700?3:5);resize();window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[]);
- const victoryMag=useMagneticLevitation<HTMLButtonElement>();
+ const [targetView,setTargetView]=useState<HuntView>('home');
  const [pagePhase,setPagePhase]=useState<'enter'|'exit'>('enter');
  const [pageDirection,setPageDirection]=useState(1);
  const navigationTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  useEffect(()=>()=>{if(navigationTimer.current)clearTimeout(navigationTimer.current);},[]);
  function setView(next:HuntView){
   if(navigationTimer.current)clearTimeout(navigationTimer.current);
-  if(next===view){setPagePhase('enter');return;}
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-   updateView(next);setPagePhase('enter');return;
-  }
+  if(next===view){setTargetView(next);setPagePhase('enter');return;}
   const order={home:0,leaderboard:1,register:2,game:2};
   setPageDirection(order[next]>=order[view]?1:-1);
+  setTargetView(next);
   setPagePhase('exit');
   navigationTimer.current=setTimeout(()=>{
    updateView(next);setPagePhase('enter');navigationTimer.current=null;
@@ -228,7 +226,7 @@ export default function Home(){
   const active=game?.stage?.position===i+1;
   return {index:i,done:!!collected,active,suit:collected?.suit||(active?game?.stage?.suit:suits[i%suits.length])||'★'};
  }),[game]);
- return <div className={'hunt-app hunt-app-' + view}>
+ return <div className={'hunt-app hunt-app-' + targetView}>
   <HuntHeader onStory={() => setView('home')} onOrganizer={() => setOverlay('organizer')}/>
   <main key={view} className={'hunt-main hunt-main-' + view + ' page-' + pagePhase} style={{'--page-direction':pageDirection} as React.CSSProperties} aria-busy={pagePhase==='exit'}>
   {view==='home'&&<HuntStory joined={!!game && !newCode} count={publicStageCount} onJoin={joinHunt} onOverlay={setOverlay}/>}
@@ -292,13 +290,12 @@ export default function Home(){
       <div className="victory-heading"><p>THE FINAL CARD IS YOURS</p><h1>YOU OUTSMARTED<br/><em>THE JOKER.</em></h1></div>
       <div className="victory-joker-stage">
        <JokerOrbit className="victory-joker-orbit"/>
-       <button ref={victoryMag.ref} className="victory-joker" aria-label="Flip your winning Joker card" aria-pressed={victoryFlipped}
-        onPointerMove={victoryMag.onPointerMove} onPointerLeave={victoryMag.onPointerLeave} onBlur={victoryMag.onBlur}
-        onClick={()=>setVictoryFlipped(v=>!v)}>
-        <span className="joker-mag">
+       <div className="victory-joker-levitate">
+        <button className="victory-joker" type="button" aria-label="Flip your winning Joker card" aria-pressed={victoryFlipped}
+         onClick={()=>setVictoryFlipped(v=>!v)}>
          <span className="victory-joker-inner"><span className="victory-joker-front"><JokerArtwork/></span><span className="victory-joker-back"><b>HUNT<br/>COMPLETE.</b><strong>{game.team.name}</strong><small>THE JOKER CONCEDES.</small></span></span>
-        </span>
-       </button>
+        </button>
+       </div>
       </div>
       <p className="victory-flip-prompt">Tap the Joker to turn your final card.</p>
       <div className="victory-result"><div><span>YOU FINISHED IN</span><strong>{result?.elapsedSeconds!=null?duration(result.elapsedSeconds):'Checking time…'}</strong></div><div><span>CURRENT PLACE</span><strong>{result?'#'+result.rank:'Checking…'}</strong></div></div>
@@ -388,7 +385,7 @@ export default function Home(){
      <table className="rank-table">
       <caption className="sr-only">Team standings</caption>
       <thead><tr><th scope="col">RANK</th><th scope="col">TEAM</th><th scope="col">CARDS</th><th scope="col">FINISH</th></tr></thead>
-      <tbody>
+      <tbody key={currentRankPage} className="checkpoint-view-enter">
        {ranks.length===0 ? <tr><td colSpan={4}><div className="hunt-rank-empty">
         <Trophy size={26} aria-hidden/><h2>THE DECK IS STILL SHUFFLING.</h2>
         <p>No teams to rank yet. Be the first to make your mark!</p>
@@ -421,7 +418,7 @@ export default function Home(){
   </section>}
   {view!=='home'&&helpPhone&&<div className="player-support"><HelpCircle size={17} aria-hidden/><span>Need help or lost your code? <a href={'tel:'+helpPhone.replace(/[^+0-9]/g,'')}>Call {helpPhone}</a></span></div>}
   </main>
-  <HuntTabs view={view} joined={!!game && !newCode} navigate={setView}/>
+  <HuntTabs view={targetView} joined={!!game && !newCode} navigate={setView}/>
   {view!=='home'&&loading&&<div className="loading-banner">Dealing the cards…</div>}
   {serverError&&<div role="alert" className="global-error">Backend connection needed: {serverError} <button onClick={()=>void refresh()}>Retry</button></div>}
   {notice&&<div className="toast" role="status"><span>{notice}</span><button onClick={()=>setNotice('')} aria-label="Dismiss"><X size={16}/></button></div>}
