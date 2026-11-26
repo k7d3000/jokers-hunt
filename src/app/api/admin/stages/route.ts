@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { readJson,action,db,assertDb,adminAuth,audit,unseal,seal,hashAnswer,
- hashCheckpoint,newCheckpoint,code,ApiError,json } from '@/lib/server';
+ hashCheckpoint,newCheckpoint,code,ensureTestStages,ApiError,json } from '@/lib/server';
 
 const base=z.object({
  title:z.string().trim().min(2).max(65),
@@ -25,7 +25,7 @@ async function list(){
  }));
 }
 export const GET=action(async()=>{
- await adminAuth();return json({stages:await list()});
+ await adminAuth();await ensureTestStages();return json({stages:await list()});
 });
 export const POST=action(async(r:NextRequest)=>{
  const admin=await adminAuth();

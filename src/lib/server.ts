@@ -131,7 +131,70 @@ export async function activeGame() {
  const {data,error}=await db.from('game_settings').select('paused').eq('id',1).single();
  assertDb(error); if(data?.paused) throw new ApiError(423,'The Joker has paused the hunt. Check back shortly.');
 }
+const TEST_STAGES = [
+ {
+  id:'10000000-0000-4000-8000-000000000001',position:1,title:'The Whispering Card',suit:'♠',
+  location:'Main Library Entrance',
+  clue:'Where stories sleep in silent rows, the Joker hid your opening spade.',
+  hint:'Listen closely for a voice that only repeats.',
+  question:'I speak without a mouth and hear without ears. I have no body, but I come alive with sound. What am I?',
+  answer:'ECHO',backup:'TEST0001'
+ },
+ {
+  id:'10000000-0000-4000-8000-000000000002',position:2,title:'Three Is a Crowd',suit:'♥',
+  location:'Central Courtyard',
+  clue:'Meet where the campus paths cross in the open air to claim the heart.',
+  hint:'Count each unique pair once.',
+  question:'Three students all shake hands with one another exactly once. How many handshakes happen?',
+  answer:'3',backup:'TEST0002'
+ },
+ {
+  id:'10000000-0000-4000-8000-000000000003',position:3,title:'The Secret Alphabet',suit:'♦',
+  location:'Student Lounge',
+  clue:'A coded diamond waits where players take a break between classes.',
+  hint:'Shift every letter back by three places in the alphabet.',
+  question:'Decode the word MRNHU using a Caesar shift of three letters backwards. What word appears?',
+  answer:'JOKER',backup:'TEST0003'
+ },
+ {
+  id:'10000000-0000-4000-8000-000000000004',position:4,title:'A Matter of Suits',suit:'♣',
+  location:'Main Hall',
+  clue:'Step into the busiest hall on campus — the Joker left a club in plain sight.',
+  hint:'Think of the two red suits in a standard deck.',
+  question:'In a standard deck, which red suit has a point at both the top and bottom of its symbol?',
+  answer:'DIAMONDS',backup:'TEST0004'
+ },
+ {
+  id:'10000000-0000-4000-8000-000000000005',position:5,title:'The Final Key',suit:'★',
+  location:'Debate Club Room',
+  clue:'One last checkpoint stands between your crew and the Joker. Finish the final riddle to claim the crown.',
+  hint:'You are probably looking at one right now.',
+  question:'I have keys but no locks, space but no rooms, and Enter but no doorway. What am I?',
+  answer:'KEYBOARD',backup:'TEST0005'
+ }
+] as const;
+
+export async function ensureTestStages() {
+ const {count,error}=await db.from('stages').select('id',{count:'exact',head:true});
+ assertDb(error);
+ if((count??0)>0) return;
+ const rows=TEST_STAGES.map(s=>{
+  const qr=newCheckpoint();
+  return {
+   id:s.id,position:s.position,title:s.title,suit:s.suit,location_label:s.location,
+   clue:s.clue,hint:s.hint,question:s.question,
+   answer_hash:hashAnswer(s.answer),answer_ciphertext:seal(s.answer),
+   qr_hash:hashCheckpoint(qr),qr_ciphertext:seal(qr),
+   backup_hash:hashCheckpoint(s.backup),backup_ciphertext:seal(s.backup),
+   staff_only:false,enabled:true
+  };
+ });
+ const {error:insertError}=await db.from('stages').upsert(rows,{onConflict:'id',ignoreDuplicates:true});
+ assertDb(insertError);
+}
+
 export async function stages() {
+ await ensureTestStages();
  const {data,error}=await db.from('stages').select('*').eq('enabled',true).order('position').order('id');
  assertDb(error); return data||[];
 }
