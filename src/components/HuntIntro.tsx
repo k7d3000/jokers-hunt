@@ -50,6 +50,24 @@ export function JokerOrbit({ className }: { className: string }) {
  </div>;
 }
 
+export function JokerLoader({ label = 'DEALING THE DECK…' }: { label?: string }) {
+ return <div className="joker-loader" role="status" aria-live="polite" aria-label={label}>
+  <div className="joker-loader-stage">
+   <JokerOrbit className="joker-loader-orbit"/>
+   <div className="joker-loader-card" aria-hidden="true">
+    <div className="joker-loader-inner">
+     <div className="joker-loader-face joker-loader-front"><JokerArtwork decorative/></div>
+     <div className="joker-loader-face joker-loader-back">
+      <span className="joker-loader-star">✦</span>
+      <strong>JOKER&apos;S<br/>HUNT</strong>
+     </div>
+    </div>
+   </div>
+  </div>
+  <p className="joker-loader-label">{label}</p>
+ </div>;
+}
+
 export function HuntStory({ joined, count, onJoin, onOverlay }: {
  joined: boolean; count: number; onJoin: () => void; onOverlay: (overlay: HuntOverlay) => void;
 }) {

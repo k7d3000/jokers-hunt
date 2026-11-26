@@ -10,6 +10,7 @@ import CheckpointPoster from '@/components/CheckpointPoster';
 import DeleteTeamDialog from '@/components/DeleteTeamDialog';
 import OrganizerFields from '@/components/OrganizerFields';
 import { HuntMark } from '@/components/HuntArtwork';
+import { JokerLoader } from '@/components/HuntIntro';
 
 type Stage={
  id:string;position:number;title:string;suit:'♠'|'♥'|'♦'|'♣'|'★';
@@ -134,7 +135,7 @@ export default function AdminPage(){
   catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
  const chosen=stages.find(s=>s.id===qrStage);
- if(loading)return <div className="admin-loading">✦ SHUFFLING THE DECK…</div>;
+ if(loading)return <JokerLoader label="SHUFFLING THE DECK…"/>;
  if(!authorized)return <div className="admin-login-screen">
   <div className="admin-login-art"><a href="/" className="back-home"><ArrowLeft size={17}/> Back to the hunt</a>
    <span className="admin-giant" aria-hidden>♠︎</span><HuntMark/>

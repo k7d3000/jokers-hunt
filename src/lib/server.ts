@@ -101,10 +101,10 @@ export async function teamAuth() {
  .gt('expires_at',new Date().toISOString()).maybeSingle();
  assertDb(error);
  if(!s) throw new ApiError(401,'Your team session expired. Rejoin with your access code.');
- const {data:t,error:e}=await db.from('teams').select('id,name,started_at,started_pause_seconds,finished_at').eq('id',s.team_id).single();
+ const {data:t,error:e}=await db.from('teams').select('id,name,leader_name,member_names,started_at,started_pause_seconds,finished_at').eq('id',s.team_id).single();
  assertDb(e);
  if(!t) throw new ApiError(401,'Team not found.');
- return t as {id:string;name:string;started_at:string|null;started_pause_seconds:number|null;finished_at:string|null};
+ return t as {id:string;name:string;leader_name:string;member_names:string[]|null;started_at:string|null;started_pause_seconds:number|null;finished_at:string|null};
 }
 export async function adminAuth() {
  const token=(await cookies()).get('joker_admin')?.value;

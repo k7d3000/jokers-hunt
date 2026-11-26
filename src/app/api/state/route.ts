@@ -5,7 +5,9 @@ export const GET=action(async()=>{
  assertDb(error);
  const curr=stage?progress.find(p=>p.stage_id===stage.id):null;
  return json({
-  team:{name:team.name,startedAt:team.started_at,
+  team:{name:team.name,leaderName:team.leader_name,
+   memberNames:team.member_names?.length?team.member_names:[team.leader_name],
+   startedAt:team.started_at,
    startedPauseSeconds:team.started_pause_seconds||0,finishedAt:team.finished_at},
   paused:settings?.paused??false,pausedAt:settings?.paused_at||null,
   pausedTotalSeconds:settings?.paused_total_seconds||0,total:ss.length,

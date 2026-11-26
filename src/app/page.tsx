@@ -2,29 +2,28 @@
 
 import { useState,useEffect,useCallback,useMemo,useRef } from 'react';
 import {
- ArrowRight,ArrowUpRight,Check,CheckCircle2,ChevronLeft,ChevronRight,Clock3,Copy,Eye,Flag,
+ ArrowRight,ArrowUpRight,Check,CheckCircle2,ChevronLeft,ChevronRight,Clock3,Copy,Download,Eye,Flag,
  HelpCircle,LockKeyhole,LogOut,Minus,Plus,RefreshCw,ScanLine,ShieldCheck,Sparkles,Trophy,X
 } from 'lucide-react';
 import { captainPhoneSchema } from '@/lib/team-input';
+import { downloadVictoryCard } from '@/lib/victory-card';
 import QrScanner from '@/components/QrScanner';
 import { JokerArtwork, CollectionCard, CourtArtwork, LeaderboardArtwork, PlayingCardArtwork } from '@/components/HuntArtwork';
-import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerOrbit,suits,type HuntOverlay,type HuntView } from '@/components/HuntIntro';
+import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerLoader,JokerOrbit,suits,type HuntOverlay,type HuntView } from '@/components/HuntIntro';
 
 type Stage={
  id:string;position:number;title:string;suit:string;clue:string;locationLabel:string;
  staffOnly:boolean;checkpointVerified:boolean;hintUsed:boolean;question:string|null
 };
 type Game={
- team:{name:string;startedAt:string|null;startedPauseSeconds:number;finishedAt:string|null};
+ team:{name:string;leaderName?:string;memberNames?:string[];startedAt:string|null;startedPauseSeconds:number;finishedAt:string|null};
  paused:boolean;pausedAt:string|null;pausedTotalSeconds:number;
  notStarted:boolean;total:number;
  completed:{id:string;title:string;suit:string;position:number}[];
  stage:Stage|null
 };
 type Rank={rank:number;name:string;stages:number;finished:boolean;elapsedSeconds:number|null;total:number};
-type Celebration=
- |{kind:'checkpoint';position:number;title:string;suit:string}
- |{kind:'card';position:number;title:string;suit:string;isFinal:boolean};
+type Celebration={position:number;title:string;suit:string;isFinal:boolean;leaving?:boolean};
 const pads=(n:number)=>String(n).padStart(2,'0');
 function duration(sec:number) {
  const t=Math.max(0,Math.floor(sec));return `${pads(Math.floor(t/3600))}:${pads(Math.floor(t/60)%60)}:${pads(t%60)}`;
@@ -41,53 +40,39 @@ function Card({suit,index,complete,active}:{
  return <CollectionCard rank={index+1} suit={suit.replace(/\uFE0E/g,'')} complete={complete} active={active}/>;
 }
 
-function Confetti(){return <div className="confetti-field" aria-hidden>
- {Array.from({length:48},(_,i)=><i key={i} style={{
-  '--x':`${(i*37)%100}%`,'--delay':`${(i*13)%18/10}s`,
-  '--fall':`${3+(i%5)*0.4}s`,'--rotate':`${i*61}deg`
- } as React.CSSProperties}/>)}
+const confettiSuits=['♠','♥','♦','♣','✦'];
+function Confetti(){return <div className="confetti-field victory-confetti" aria-hidden="true">
+ {Array.from({length:40},(_,i)=>{
+  const isSuit=i%4===0;
+  const drift=((i%5)-2)*22;
+  return <i key={i} className={isSuit?'confetti-suit':'confetti-ribbon'} style={{
+   '--x':`${(i*31+5)%96}%`,
+   '--delay':`${-((i*17)%38)/10}s`,
+   '--fall':`${3.6+(i%5)*0.55}s`,
+   '--rotate':`${(i*67)%360}deg`,
+   '--drift':`${drift}px`
+  } as React.CSSProperties}>{isSuit?confettiSuits[i%confettiSuits.length]:''}</i>;
+ })}
  </div>}
 
-const burstSymbols=['✦','♠','✧','♥','✦','♦','✧','♣','✦','★','✧','♠','✦','♥'];
 function CelebrationOverlay({item,onDone}:{item:Celebration;onDone:()=>void}){
  const cleanSuit=item.suit.replace(/\uFE0E/g,'');
- return <div className={'hunt-celebration hunt-celebration-'+item.kind} role="status" aria-live="polite" onClick={onDone}>
-  <div className="celebration-stage">
-   <div className="celebration-burst" aria-hidden="true">
-    {burstSymbols.map((sym,i)=>{
-     const angle=(i/burstSymbols.length)*Math.PI*2;
-     const dist=item.kind==='card'?120+(i%3)*26:92+(i%3)*22;
-     return <span key={i} className="burst-particle" style={{
-      '--bx':`${Math.round(Math.cos(angle)*dist)}px`,
-      '--by':`${Math.round(Math.sin(angle)*dist)}px`,
-      '--br':`${(i*47)%360}deg`,
-      '--bd':`${(i%4)*35}ms`
-     } as React.CSSProperties}>{sym}</span>;
-    })}
+ return <div className={'hunt-celebration'+(item.leaving?' is-leaving':'')} role="status" aria-live="polite" onClick={onDone}>
+  <div className="celebration-card-panel" onClick={e=>e.stopPropagation()}>
+   <div className="celebration-card-flip">
+    <div className="celebration-card-inner">
+     <div className="celebration-card-face celebration-card-back"><PlayingCardArtwork rank={item.position} suit={cleanSuit} back/></div>
+     <div className="celebration-card-face celebration-card-front"><PlayingCardArtwork rank={item.position} suit={cleanSuit}/></div>
+    </div>
    </div>
-   {item.kind==='checkpoint'?<div className="celebration-checkpoint-card">
-    <div className="celebration-seal">
-     <span className="celebration-ring"/>
-     <span className="celebration-ring celebration-ring-two"/>
-     <CheckCircle2 size={46} aria-hidden/>
-    </div>
-    <p className="celebration-kicker">STAGE {pads(item.position)} · CHECKPOINT VERIFIED</p>
-    <h2>CHECKPOINT FOUND!</h2>
-    <p className="celebration-sub">Puzzle unlocked for <strong>{item.title}</strong></p>
-   </div>:<div className="celebration-card-panel">
-    <div className="celebration-card-scene">
-     <JokerOrbit className="celebration-card-orbit"/>
-     <div className="celebration-card-flip">
-      <div className="celebration-card-inner">
-       <div className="celebration-card-face celebration-card-back"><PlayingCardArtwork rank={item.position} suit={cleanSuit} back/></div>
-       <div className="celebration-card-face celebration-card-front"><PlayingCardArtwork rank={item.position} suit={cleanSuit}/></div>
-      </div>
-     </div>
-    </div>
+   <div className="celebration-copy">
     <p className="celebration-kicker">{item.isFinal?'FINAL CARD CLAIMED':'CARD '+pads(item.position)+' COLLECTED'}</p>
     <h2>CORRECT ANSWER!</h2>
-    <p className="celebration-sub">{item.title} · Tap to continue</p>
-   </div>}
+    <p className="celebration-sub">{item.title}</p>
+   </div>
+   <button type="button" className="hunt-button hunt-yellow celebration-continue" onClick={onDone}>
+    {item.isFinal?'SEE VICTORY':'NEXT CLUE'} <ArrowRight size={16} aria-hidden/>
+   </button>
   </div>
  </div>;
 }
@@ -114,25 +99,33 @@ export default function Home(){
  const [celebration,setCelebration]=useState<Celebration|null>(null);
  const [justCollected,setJustCollected]=useState<number|null>(null);
  const [shakeTarget,setShakeTarget]=useState<'code'|'answer'|null>(null);
+ const [loadingLabel,setLoadingLabel]=useState('DEALING THE DECK…');
+ const [savingCard,setSavingCard]=useState(false);
  const navigationTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const celebrationTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const collectedTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const shakeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const celebrationExitTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  useEffect(()=>()=>{
   if(navigationTimer.current)clearTimeout(navigationTimer.current);
   if(celebrationTimer.current)clearTimeout(celebrationTimer.current);
+  if(celebrationExitTimer.current)clearTimeout(celebrationExitTimer.current);
   if(collectedTimer.current)clearTimeout(collectedTimer.current);
   if(shakeTimer.current)clearTimeout(shakeTimer.current);
  },[]);
+ function dismissCelebration(){
+  if(celebrationTimer.current){clearTimeout(celebrationTimer.current);celebrationTimer.current=null;}
+  if(celebrationExitTimer.current)return;
+  setCelebration(curr=>curr?{...curr,leaving:true}:null);
+  celebrationExitTimer.current=setTimeout(()=>{
+   setCelebration(null);celebrationExitTimer.current=null;
+  },240);
+ }
  function triggerCelebration(next:Celebration,ms:number){
   if(celebrationTimer.current)clearTimeout(celebrationTimer.current);
-  setCelebration(next);
-  celebrationTimer.current=setTimeout(()=>{setCelebration(null);celebrationTimer.current=null;},ms);
- }
- function dismissCelebration(){
-  if(celebrationTimer.current)clearTimeout(celebrationTimer.current);
-  celebrationTimer.current=null;
-  setCelebration(null);
+  if(celebrationExitTimer.current){clearTimeout(celebrationExitTimer.current);celebrationExitTimer.current=null;}
+  setCelebration({...next,leaving:false});
+  celebrationTimer.current=setTimeout(()=>{celebrationTimer.current=null;dismissCelebration();},ms);
  }
  function triggerShake(target:'code'|'answer'){
   if(shakeTimer.current)clearTimeout(shakeTimer.current);
@@ -216,6 +209,7 @@ export default function Home(){
    setFormError('Enter your rejoin code.');
    return;
   }
+  setLoadingLabel(registerMode==='new'?'CREATING YOUR TEAM…':'REJOINING TEAM…');
   setWorking(true);
   try{
    const data=await send(registerMode==='new'?'/api/team/register':'/api/team/rejoin',
@@ -230,11 +224,11 @@ export default function Home(){
  async function verify(value:string,method:'qr'|'backup'){
   if(!game?.stage)return;
   const current=game.stage;
+  setLoadingLabel('VERIFYING CHECKPOINT…');
   setWorking(true);setNotice('');
   try{
    const data=await send('/api/checkpoint',{stageId:current.id,value,method});
    await refresh();setNotice(data.message);setScanned('');setCodeInput('');sessionStorage.removeItem('qr-stage');
-   triggerCelebration({kind:'checkpoint',position:current.position,title:current.title,suit:current.suit},1350);
   }catch(e){setNotice((e as Error).message);if(method==='backup')triggerShake('code');}
   finally{setWorking(false);}
  }
@@ -248,26 +242,31 @@ export default function Home(){
   if(!game?.stage)return;
   const solved=game.stage;
   const isFinal=game.completed.length+1>=game.total;
+  setLoadingLabel('CHECKING YOUR ANSWER…');
   setWorking(true);setNotice('');
   try{
    const res=await send('/api/challenge',{stageId:solved.id,answer});
    await refresh();setAnswer('');setNotice(res.message);
    if(collectedTimer.current)clearTimeout(collectedTimer.current);
    setJustCollected(solved.position);
-   collectedTimer.current=setTimeout(()=>{setJustCollected(null);collectedTimer.current=null;},2400);
-   triggerCelebration({kind:'card',position:solved.position,title:solved.title,suit:solved.suit,isFinal},1950);
+   collectedTimer.current=setTimeout(()=>{setJustCollected(null);collectedTimer.current=null;},2800);
+   triggerCelebration({position:solved.position,title:solved.title,suit:solved.suit,isFinal},3400);
   }catch(e){setNotice((e as Error).message);triggerShake('answer');}
   finally{setWorking(false);}
  }
  async function startHunt(){
+  setLoadingLabel('STARTING THE CLOCK…');
   setWorking(true);setNotice('');
   try{await send('/api/team/start',{});await refresh();setNotice('The clock is ticking. Let the games begin!');}
   catch(e){setNotice((e as Error).message);}
   finally{setWorking(false);}
  }
  async function logout(){
+  setLoadingLabel('LEAVING TEAM…');
+  setWorking(true);
   try{await send('/api/team/logout',{});setGame(null);setNewCode('');setNotice('');setView('home');}
   catch(e){setNotice((e as Error).message);}
+  finally{setWorking(false);}
  }
  useEffect(()=>{
   if(!copied)return;
@@ -279,6 +278,7 @@ export default function Home(){
   catch{setFormError('Could not copy automatically. Select and copy the code above.');}
  }
  async function resetRegistration(){
+  setLoadingLabel('RESETTING TEAM…');
   setWorking(true);setFormError('');setNotice('');
   try{
    await send('/api/team/logout',{});
@@ -297,6 +297,28 @@ export default function Home(){
  ):'00:00:00';
  const complete=!!game&&!game.notStarted&&!game.stage&&game.total>0;
  const result=ranks.find(row=>row.name===game?.team.name&&row.finished);
+ const crewMembers=useMemo(()=>{
+  if(!game?.team)return [] as string[];
+  const list=game.team.memberNames?.length?game.team.memberNames:game.team.leaderName?[game.team.leaderName]:[];
+  return Array.from(new Set(list.map(m=>m.trim()).filter(Boolean)));
+ },[game?.team]);
+ async function saveVictoryCard(){
+  if(!game)return;
+  setLoadingLabel('SAVING VICTORY CARD…');
+  setSavingCard(true);
+  try{
+   const finishTime=result?.elapsedSeconds!=null?duration(result.elapsedSeconds):elapsed;
+   await downloadVictoryCard({
+    teamName:game.team.name,
+    members:crewMembers,
+    elapsedLabel:finishTime,
+    rankLabel:result?'#'+result.rank:'FINISHED',
+    totalCards:game.total
+   });
+   setNotice('Victory card saved to your files!');
+  }catch(err){setNotice((err as Error).message||'Could not save victory card.');}
+  finally{setSavingCard(false);}
+ }
  useEffect(()=>{
   if(!complete||view!=='game')return;
   let stopped=false;
@@ -378,15 +400,28 @@ export default function Home(){
        <div className="victory-joker-levitate">
         <button className="victory-joker" type="button" aria-label="Flip your winning Joker card" aria-pressed={victoryFlipped}
          onClick={()=>setVictoryFlipped(v=>!v)}>
-         <span className="victory-joker-inner"><span className="victory-joker-front"><JokerArtwork/></span><span className="victory-joker-back"><b>HUNT<br/>COMPLETE.</b><strong>{game.team.name}</strong><small>THE JOKER CONCEDES.</small></span></span>
+         <span className="victory-joker-inner"><span className="victory-joker-front"><JokerArtwork/></span><span className="victory-joker-back"><b>HUNT<br/>COMPLETE.</b><strong>{game.team.name}</strong>{crewMembers.length>0&&<span className="victory-back-crew">{crewMembers.join(' · ')}</span>}<small>THE JOKER CONCEDES.</small></span></span>
         </button>
        </div>
       </div>
       <p className="victory-flip-prompt">Tap the Joker to turn your final card.</p>
-      <div className="victory-result"><div><span>YOU FINISHED IN</span><strong>{result?.elapsedSeconds!=null?duration(result.elapsedSeconds):'Checking time…'}</strong></div><div><span>CURRENT PLACE</span><strong>{result?'#'+result.rank:'Checking…'}</strong></div></div>
-      <p className="victory-team-name">{game.team.name}</p>
-      <div className="victory-menu"><button className="btn btn-yellow" onClick={()=>setView('leaderboard')}>Leaderboard</button><button className="btn btn-outline" onClick={()=>window.print()}>Print victory card</button></div>
-      <div className="victory-certificate" id="certificate"><span className="certificate-kicker">THE JOKER&apos;S HUNT</span><h2>MASTER OF THE DECK</h2><div className="certificate-team">{game.team.name}</div><p>Collected all {game.total} cards and outsmarted the Joker.</p><p>Time: {result?.elapsedSeconds!=null?duration(result.elapsedSeconds):'Pending'} · Current place: {result?'#'+result.rank:'Pending'}</p></div>
+      <div className="victory-summary-card">
+       <div className="victory-team-block">
+        <span className="victory-mini-label">WINNING TEAM</span>
+        <strong className="victory-team-title">{game.team.name}</strong>
+       </div>
+       {crewMembers.length>0&&<div className="victory-crew">
+        {crewMembers.map((member,idx)=><span key={member} className="victory-member-pill">{idx===0?'★ ':'✦ '}{member}</span>)}
+       </div>}
+       <div className="victory-result">
+        <div><span>YOU FINISHED IN</span><strong>{result?.elapsedSeconds!=null?duration(result.elapsedSeconds):elapsed}</strong></div>
+        <div><span>CURRENT PLACE</span><strong>{result?'#'+result.rank:'Checking…'}</strong></div>
+       </div>
+      </div>
+      <div className="victory-menu">
+       <button className="btn btn-yellow" disabled={savingCard} onClick={()=>void saveVictoryCard()}><Download size={17}/> {savingCard?'Saving…':'Save victory card'}</button>
+       <button className="btn btn-outline" onClick={()=>setView('leaderboard')}><Trophy size={16}/> Leaderboard</button>
+      </div>
     </div>:<div className="dashboard">
      <div className="dashboard-header">
       <div><span className="eyebrow">WELCOME TO THE GAME,</span>
@@ -504,13 +539,13 @@ export default function Home(){
   {view!=='home'&&helpPhone&&<div className="player-support"><HelpCircle size={17} aria-hidden/><span>Need help or lost your code? <a href={'tel:'+helpPhone.replace(/[^+0-9]/g,'')}>Call {helpPhone}</a></span></div>}
   </main>
   <HuntTabs view={targetView} joined={!!game && !newCode} navigate={setView}/>
-  {view!=='home'&&loading&&<div className="loading-banner">Dealing the cards…</div>}
+  {((view!=='home'&&loading)||working||savingCard)&&!celebration&&<JokerLoader label={loading&&!working&&!savingCard?'DEALING THE DECK…':loadingLabel}/>}
   {serverError&&<div role="alert" className="global-error">Backend connection needed: {serverError} <button onClick={()=>void refresh()}>Retry</button></div>}
   {notice&&<div className="toast" role="status"><span>{notice}</span><button onClick={()=>setNotice('')} aria-label="Dismiss"><X size={16}/></button></div>}
   {overlay && <HuntDialog key={overlay} overlay={overlay} count={publicStageCount}
    collected={game?.completed ?? []} active={game?.stage?.position}
    close={() => setOverlay(null)} onJoin={() => { setOverlay(null); joinHunt(); }}/>}
-  {celebration&&<CelebrationOverlay key={celebration.kind+'-'+celebration.position} item={celebration} onDone={dismissCelebration}/>}
+  {celebration&&<CelebrationOverlay key={'card-'+celebration.position} item={celebration} onDone={dismissCelebration}/>}
   {scanning&&<QrScanner onScan={onScan} onClose={()=>setScanning(false)}/>}
  </div>;
 }
