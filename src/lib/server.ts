@@ -118,6 +118,15 @@ export async function adminAuth() {
  if(!allowed) throw new ApiError(401,'Organizer session expired. Please log in.');
  return s.user_id as string;
 }
+export async function isAdminSession() {
+ try { await adminAuth(); return true; } catch { return false; }
+}
+export async function isAdminUniversalCode(input:string) {
+ const universal=(process.env.ADMIN_UNIVERSAL_CODE??'JOKER-ADMIN').trim();
+ if(!universal) return false;
+ if(!sameHash(sha(normalizeAnswer(input)),sha(normalizeAnswer(universal)))) return false;
+ return isAdminSession();
+}
 export async function activeGame() {
  const {data,error}=await db.from('game_settings').select('paused').eq('id',1).single();
  assertDb(error); if(data?.paused) throw new ApiError(423,'The Joker has paused the hunt. Check back shortly.');
