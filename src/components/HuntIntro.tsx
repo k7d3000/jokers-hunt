@@ -3,23 +3,26 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
- ArrowRight, ArrowUpRight, BookOpen, HelpCircle, Layers, LockKeyhole,
- Trophy, UserPlus, X
+ ArrowRight, BookOpen, HelpCircle, Layers, LockKeyhole, Moon, Music,
+ Settings, Sun, Trophy, UserPlus, Volume2, VolumeX, X
 } from 'lucide-react';
-import OrganizerFields from './OrganizerFields';
+import { sound } from '@/lib/sound';
 import { HuntMark, JokerArtwork, CourtArtwork } from './HuntArtwork';
 
 export type HuntView = 'home' | 'leaderboard' | 'register' | 'game';
-export type HuntOverlay = 'rules' | 'cards' | 'organizer';
+export type HuntOverlay = 'rules' | 'cards' | 'settings';
+export type HuntTheme = 'light' | 'dark';
 export const suits = ['♠︎', '♥︎', '♦︎', '♣︎', '★︎'];
 
-export function HuntHeader({ onStory, onOrganizer }: { onStory: () => void; onOrganizer: () => void }) {
+export function HuntHeader({ onStory, onSettings }: { onStory: () => void; onSettings: () => void }) {
  return <header className="hunt-header">
   <div className="hunt-header-inner">
    <button className="hunt-brand" onClick={onStory} aria-label="The Joker's Hunt, The story">
     <HuntMark/><span>JOKER&apos;S <b>HUNT</b></span>
    </button>
-   <button className="hunt-organizer" onClick={onOrganizer}><LockKeyhole size={15} aria-hidden/><span>Organizer</span></button>
+   <button className="hunt-organizer hunt-settings-btn" onClick={onSettings} aria-label="Open settings">
+    <Settings size={16} aria-hidden/><span>Settings</span>
+   </button>
   </div>
  </header>;
 }
@@ -77,7 +80,6 @@ export function HuntStory({ joined, count, onJoin, onOverlay }: {
    <div className="story-heading story-stagger-1">
     <div className="story-eyebrow"><span className="live-dot" aria-hidden="true"/> LIVE CAMPUS HUNT · {count} CARDS</div>
     <h1>THE<br/>{' '}<em>JOKER&apos;S</em><br/>{' '}HUNT<span>.</span></h1>
-    <p className="story-tagline"><strong>Can you outsmart the Joker?</strong> Find the checkpoints, crack every riddle, and claim the final card.</p>
    </div>
    <div className="story-deal story-stagger-2">
     <div className="story-deck">
@@ -88,7 +90,7 @@ export function HuntStory({ joined, count, onJoin, onOverlay }: {
      <div className="deck-side deck-right" aria-hidden><CourtArtwork rank="K" suit="♦"/></div>
      <div className="joker-levitate">
       <button className="joker-flip" type="button" aria-label="Flip the Joker card" aria-pressed={flipped}
-       onClick={() => setFlipped(!flipped)}>
+       onClick={() => { sound.play('flip'); setFlipped(!flipped); }}>
        <span className="joker-flip-inner">
         <span className="joker-flip-face joker-flip-front" aria-hidden={flipped}><JokerArtwork/></span>
         <span className="joker-flip-face joker-flip-back" aria-hidden={!flipped}>
@@ -101,10 +103,10 @@ export function HuntStory({ joined, count, onJoin, onOverlay }: {
     </div>
    </div>
    <div className="story-actions story-stagger-3">
-    <button className="hunt-button hunt-yellow story-cta" onClick={onJoin}>{joined ? 'CONTINUE MY HUNT' : 'START THE HUNT'} <ArrowRight size={19} aria-hidden/></button>
+    <button className="hunt-button hunt-yellow story-cta" onClick={() => { sound.play('click'); onJoin(); }}>{joined ? 'CONTINUE MY HUNT' : 'START THE HUNT'} <ArrowRight size={19} aria-hidden/></button>
     <div>
-     <button className="hunt-button hunt-ghost" onClick={() => onOverlay('rules')}><HelpCircle size={17} aria-hidden/> HOW TO PLAY</button>
-     <button className="hunt-button hunt-ghost" onClick={() => onOverlay('cards')}><Layers size={17} aria-hidden/> THE {count} CARDS</button>
+     <button className="hunt-button hunt-ghost" onClick={() => { sound.play('open'); onOverlay('rules'); }}><HelpCircle size={17} aria-hidden/> HOW TO PLAY</button>
+     <button className="hunt-button hunt-ghost" onClick={() => { sound.play('open'); onOverlay('cards'); }}><Layers size={17} aria-hidden/> THE {count} CARDS</button>
     </div>
    </div>
   </div>
@@ -121,7 +123,7 @@ const rules = [
 function PreviewCard({ suit, number, title, status }: { suit: string; number: string; title?: string; status?: string }) {
  const [turned, setTurned] = useState(false);
  return <button type="button" className="preview-card" aria-pressed={turned} aria-label={'Flip card ' + number}
-  onClick={() => setTurned(!turned)}>
+  onClick={() => { sound.play('flip'); setTurned(!turned); }}>
   <span className="preview-card-inner">
    <span className="preview-face preview-front" aria-hidden={turned}>
     <span>{number}</span><strong>{suit}</strong><span>{number}</span>
@@ -135,14 +137,17 @@ function PreviewCard({ suit, number, title, status }: { suit: string; number: st
  </button>;
 }
 
-export function HuntDialog({ overlay, count, collected, active, close, onJoin }: {
+export function HuntDialog({ overlay, count, collected, active, theme, musicOn, sfxOn, onTheme, onMusic, onSfx, close, onJoin }: {
  overlay: HuntOverlay; count: number;
  collected: { position: number; title: string; suit: string }[];
- active?: number; close: () => void; onJoin: () => void;
+ active?: number;
+ theme: HuntTheme; musicOn: boolean; sfxOn: boolean;
+ onTheme: (t: HuntTheme) => void;
+ onMusic: (on: boolean) => void;
+ onSfx: (on: boolean) => void;
+ close: () => void; onJoin: () => void;
 }) {
  const dialog = useRef<HTMLDialogElement>(null);
- const [error, setError] = useState('');
- const [busy, setBusy] = useState(false);
  useEffect(() => {
   const node = dialog.current;
   if (!node) return;
@@ -150,39 +155,15 @@ export function HuntDialog({ overlay, count, collected, active, close, onJoin }:
   return () => node.close();
  }, []);
 
- async function signIn(event: React.FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const email = String(data.get('email')).trim();
-  const password = String(data.get('password'));
-  if (!email || !password) {
-   setError('Enter your organizer login and password.');
-   return;
-  }
-  setBusy(true);
-  setError('');
-  try {
-   const response = await fetch('/api/admin/session', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password })
-   });
-   if (!response.ok) {
-    const result = await response.json().catch(() => ({}));
-    throw new Error(result.error || 'Could not sign in. Please try again.');
-   }
-   window.location.assign('/admin');
-  } catch (err) {
-   setError((err as Error).message);
-   setBusy(false);
-  }
+ function handleClose() {
+  sound.play('close');
+  close();
  }
 
  return <dialog ref={dialog} className={'hunt-dialog hunt-dialog-' + overlay} aria-labelledby="hunt-dialog-title"
-  onCancel={event => { event.preventDefault(); close(); }} onClick={event => { if (event.target === event.currentTarget) close(); }}>
+  onCancel={event => { event.preventDefault(); handleClose(); }} onClick={event => { if (event.target === event.currentTarget) handleClose(); }}>
   <div className="hunt-dialog-content">
-   {overlay === 'organizer' && <span className="sheet-handle" aria-hidden/>}
-   <button type="button" className="hunt-dialog-close" onClick={close} aria-label="Close dialog"><X size={22} aria-hidden/></button>
+   <button type="button" className="hunt-dialog-close" onClick={handleClose} aria-label="Close dialog"><X size={22} aria-hidden/></button>
    {overlay === 'rules' && <>
     <p className="hunt-label">THE RULES OF THE GAME ✦</p>
     <h2 id="hunt-dialog-title">{count} CARDS.<br/>INFINITE SUSPENSE.</h2>
@@ -193,7 +174,7 @@ export function HuntDialog({ overlay, count, collected, active, close, onJoin }:
       <span className="rule-suit" aria-hidden>{suit}</span>
      </li>)}
     </ol>
-    <button className="hunt-button hunt-yellow" onClick={onJoin}>START THE HUNT <ArrowRight size={18} aria-hidden/></button>
+    <button className="hunt-button hunt-yellow" onClick={() => { sound.play('click'); onJoin(); }}>START THE HUNT <ArrowRight size={18} aria-hidden/></button>
    </>}
    {overlay === 'cards' && <>
     <p className="hunt-label">A HAND YOU WON&apos;T FORGET</p>
@@ -207,17 +188,49 @@ export function HuntDialog({ overlay, count, collected, active, close, onJoin }:
        title={card?.title} status={active === index + 1 ? 'IN PLAY' : undefined}/>;
      })}
     </div>
-    <button className="hunt-button hunt-yellow" onClick={onJoin}>DEAL ME IN <ArrowRight size={18} aria-hidden/></button>
+    <button className="hunt-button hunt-yellow" onClick={() => { sound.play('click'); onJoin(); }}>DEAL ME IN <ArrowRight size={18} aria-hidden/></button>
    </>}
-   {overlay === 'organizer' && <>
-    <HuntMark size={48}/>
-    <h2 id="hunt-dialog-title">ORGANIZER LOGIN</h2>
-    <p>Your deck. Your control room.</p>
-    <form className="hunt-form" onSubmit={signIn}>
-     <OrganizerFields/>
-     {error && <p className="hunt-error" role="status">{error}</p>}
-     <button className="hunt-button hunt-blue" disabled={busy}>{busy ? 'SIGNING IN…' : 'OPEN THE DASHBOARD'} <ArrowUpRight size={17} aria-hidden/></button>
-    </form>
+   {overlay === 'settings' && <>
+    <p className="hunt-label">GAME PREFERENCES ✦</p>
+    <h2 id="hunt-dialog-title">SETTINGS</h2>
+    <div className="settings-list">
+     <div className="settings-row">
+      <div className="settings-info">
+       <strong>Appearance</strong>
+       <span>Switch between classic light and midnight dark mode.</span>
+      </div>
+      <div className="settings-segment" role="group" aria-label="Color mode">
+       <button type="button" aria-pressed={theme === 'light'} onClick={() => { sound.play('click'); onTheme('light'); }}>
+        <Sun size={15} aria-hidden/> Light
+       </button>
+       <button type="button" aria-pressed={theme === 'dark'} onClick={() => { sound.play('click'); onTheme('dark'); }}>
+        <Moon size={15} aria-hidden/> Dark
+       </button>
+      </div>
+     </div>
+     <div className="settings-row">
+      <div className="settings-info">
+       <strong>Spy Mission Music</strong>
+       <span>Looping 5/4 stealth heist soundtrack.</span>
+      </div>
+      <button type="button" role="switch" aria-checked={musicOn} className={'settings-toggle' + (musicOn ? ' is-on' : '')}
+       onClick={() => { onMusic(!musicOn); sound.play('click'); }}>
+       <Music size={15} aria-hidden/>
+       <span>{musicOn ? 'ON' : 'OFF'}</span>
+      </button>
+     </div>
+     <div className="settings-row">
+      <div className="settings-info">
+       <strong>Sound Effects</strong>
+       <span>Subtle card flips, taps, unlocks &amp; victory chimes.</span>
+      </div>
+      <button type="button" role="switch" aria-checked={sfxOn} className={'settings-toggle' + (sfxOn ? ' is-on' : '')}
+       onClick={() => { const next = !sfxOn; onSfx(next); if (next) sound.play('click'); }}>
+       {sfxOn ? <Volume2 size={15} aria-hidden/> : <VolumeX size={15} aria-hidden/>}
+       <span>{sfxOn ? 'ON' : 'OFF'}</span>
+      </button>
+     </div>
+    </div>
    </>}
   </div>
  </dialog>;

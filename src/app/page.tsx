@@ -7,9 +7,10 @@ import {
 } from 'lucide-react';
 import { captainPhoneSchema } from '@/lib/team-input';
 import { downloadVictoryCard } from '@/lib/victory-card';
+import { sound } from '@/lib/sound';
 import QrScanner from '@/components/QrScanner';
 import { JokerArtwork, CollectionCard, CourtArtwork, LeaderboardArtwork, PlayingCardArtwork } from '@/components/HuntArtwork';
-import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerLoader,JokerOrbit,suits,type HuntOverlay,type HuntView } from '@/components/HuntIntro';
+import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerLoader,JokerOrbit,suits,type HuntOverlay,type HuntTheme,type HuntView } from '@/components/HuntIntro';
 
 type Stage={
  id:string;position:number;title:string;suit:string;clue:string;locationLabel:string;
@@ -101,6 +102,49 @@ export default function Home(){
  const [shakeTarget,setShakeTarget]=useState<'code'|'answer'|null>(null);
  const [loadingLabel,setLoadingLabel]=useState('DEALING THE DECK…');
  const [savingCard,setSavingCard]=useState(false);
+ const [theme,setThemeState]=useState<HuntTheme>('light');
+ const [musicOn,setMusicState]=useState(false);
+ const [sfxOn,setSfxState]=useState(true);
+ const setTheme=(next:HuntTheme)=>{
+  setThemeState(next);
+  try{localStorage.setItem('jh-theme',next);}catch{}
+ };
+ const setMusic=(next:boolean)=>{
+  setMusicState(next);
+  try{localStorage.setItem('jh-music',next?'1':'0');}catch{}
+ };
+ const setSfx=(next:boolean)=>{
+  setSfxState(next);
+  try{localStorage.setItem('jh-sfx',next?'1':'0');}catch{}
+ };
+ useEffect(()=>{
+  try{
+   const savedTheme=localStorage.getItem('jh-theme');
+   if(savedTheme==='dark'||savedTheme==='light')setThemeState(savedTheme);
+   const savedMusic=localStorage.getItem('jh-music');
+   if(savedMusic==='1')setMusicState(true);
+   const savedSfx=localStorage.getItem('jh-sfx');
+   if(savedSfx==='0')setSfxState(false);
+  }catch{}
+ },[]);
+ useEffect(()=>{
+  document.documentElement.dataset.theme=theme;
+ },[theme]);
+ useEffect(()=>{
+  sound.setSfxEnabled(sfxOn);
+ },[sfxOn]);
+ useEffect(()=>{
+  sound.setMusicEnabled(musicOn);
+ },[musicOn]);
+ useEffect(()=>{
+  const unlock=()=>sound.unlockAudio();
+  window.addEventListener('pointerdown',unlock,{passive:true});
+  window.addEventListener('keydown',unlock,{passive:true});
+  return()=>{
+   window.removeEventListener('pointerdown',unlock);
+   window.removeEventListener('keydown',unlock);
+  };
+ },[]);
  const navigationTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const celebrationTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const collectedTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -138,6 +182,7 @@ export default function Home(){
  function setView(next:HuntView){
   if(navigationTimer.current)clearTimeout(navigationTimer.current);
   if(next===view){setTargetView(next);setPagePhase('enter');return;}
+  sound.play('nav');
   const order={home:0,leaderboard:1,register:2,game:2};
   setPageDirection(order[next]>=order[view]?1:-1);
   setTargetView(next);
@@ -216,9 +261,9 @@ export default function Home(){
     registerMode==='new'?{teamName:name,leaderName:leader,captainPhone,size}:
     {teamName:name,accessCode:accessInput,memberName});
    await refresh();
-   if(data.accessCode)setNewCode(data.accessCode);
-   else {setAccessInput('');setView('game');setNotice('Your team is back in the game!');}
-  }catch(e){setFormError((e as Error).message);}
+   if(data.accessCode){sound.play('verify');setNewCode(data.accessCode);}
+   else {sound.play('verify');setAccessInput('');setView('game');setNotice('Your team is back in the game!');}
+  }catch(e){sound.play('error');setFormError((e as Error).message);}
   finally{setWorking(false);}
  }
  async function verify(value:string,method:'qr'|'backup'){
@@ -228,12 +273,12 @@ export default function Home(){
   setWorking(true);setNotice('');
   try{
    const data=await send('/api/checkpoint',{stageId:current.id,value,method});
-   await refresh();setNotice(data.message);setScanned('');setCodeInput('');sessionStorage.removeItem('qr-stage');
-  }catch(e){setNotice((e as Error).message);if(method==='backup')triggerShake('code');}
+   await refresh();sound.play('verify');setNotice(data.message);setScanned('');setCodeInput('');sessionStorage.removeItem('qr-stage');
+  }catch(e){sound.play('error');setNotice((e as Error).message);if(method==='backup')triggerShake('code');}
   finally{setWorking(false);}
  }
  const onScan=useCallback((qr:string)=>{
-  setScanning(false);setScanned(qr);
+  setScanning(false);setScanned(qr);sound.play('verify');
   try{const url=new URL(qr);const id=url.searchParams.get('stage');if(id)sessionStorage.setItem('qr-stage',id);else sessionStorage.removeItem('qr-stage');}
   catch{sessionStorage.removeItem('qr-stage');}
   setNotice('Joker mark detected! Tap Verify QR to open the puzzle.');
@@ -247,25 +292,26 @@ export default function Home(){
   try{
    const res=await send('/api/challenge',{stageId:solved.id,answer});
    await refresh();setAnswer('');setNotice(res.message);
+   sound.play(isFinal?'victory':'success');
    if(collectedTimer.current)clearTimeout(collectedTimer.current);
    setJustCollected(solved.position);
    collectedTimer.current=setTimeout(()=>{setJustCollected(null);collectedTimer.current=null;},2800);
    triggerCelebration({position:solved.position,title:solved.title,suit:solved.suit,isFinal},3400);
-  }catch(e){setNotice((e as Error).message);triggerShake('answer');}
+  }catch(e){sound.play('error');setNotice((e as Error).message);triggerShake('answer');}
   finally{setWorking(false);}
  }
  async function startHunt(){
   setLoadingLabel('STARTING THE CLOCK…');
   setWorking(true);setNotice('');
-  try{await send('/api/team/start',{});await refresh();setNotice('The clock is ticking. Let the games begin!');}
-  catch(e){setNotice((e as Error).message);}
+  try{await send('/api/team/start',{});await refresh();sound.play('verify');setNotice('The clock is ticking. Let the games begin!');}
+  catch(e){sound.play('error');setNotice((e as Error).message);}
   finally{setWorking(false);}
  }
  async function logout(){
   setLoadingLabel('LEAVING TEAM…');
   setWorking(true);
-  try{await send('/api/team/logout',{});setGame(null);setNewCode('');setNotice('');setView('home');}
-  catch(e){setNotice((e as Error).message);}
+  try{await send('/api/team/logout',{});sound.play('close');setGame(null);setNewCode('');setNotice('');setView('home');}
+  catch(e){sound.play('error');setNotice((e as Error).message);}
   finally{setWorking(false);}
  }
  useEffect(()=>{
@@ -274,17 +320,18 @@ export default function Home(){
   return()=>clearTimeout(timer);
  },[copied]);
  async function copyCode(){
-  try{await navigator.clipboard.writeText(newCode);setCopied(true);setFormError('');}
-  catch{setFormError('Could not copy automatically. Select and copy the code above.');}
+  try{await navigator.clipboard.writeText(newCode);sound.play('copy');setCopied(true);setFormError('');}
+  catch{sound.play('error');setFormError('Could not copy automatically. Select and copy the code above.');}
  }
  async function resetRegistration(){
   setLoadingLabel('RESETTING TEAM…');
   setWorking(true);setFormError('');setNotice('');
   try{
    await send('/api/team/logout',{});
+   sound.play('close');
    setGame(null);setNewCode('');setName('');setLeader('');setCaptainPhone('');setMemberName('');setAccessInput('');
    setSize(3);setRegisterMode('new');setCopied(false);
-  }catch(err){setFormError((err as Error).message);}
+  }catch(err){sound.play('error');setFormError((err as Error).message);}
   finally{setWorking(false);}
  }
  const joinHunt=()=>setView(game&&!newCode?'game':'register');
@@ -315,8 +362,9 @@ export default function Home(){
     rankLabel:result?'#'+result.rank:'FINISHED',
     totalCards:game.total
    });
+   sound.play('copy');
    setNotice('Victory card saved to your files!');
-  }catch(err){setNotice((err as Error).message||'Could not save victory card.');}
+  }catch(err){sound.play('error');setNotice((err as Error).message||'Could not save victory card.');}
   finally{setSavingCard(false);}
  }
  useEffect(()=>{
@@ -332,8 +380,8 @@ export default function Home(){
   const active=game?.stage?.position===i+1;
   return {index:i,done:!!collected,active,suit:collected?.suit||(active?game?.stage?.suit:suits[i%suits.length])||'★'};
  }),[game]);
- return <div className={'hunt-app hunt-app-' + targetView}>
-  <HuntHeader onStory={() => setView('home')} onOrganizer={() => setOverlay('organizer')}/>
+ return <div className={'hunt-app hunt-app-' + targetView} data-theme={theme}>
+  <HuntHeader onStory={() => setView('home')} onSettings={() => { sound.play('open'); setOverlay('settings'); }}/>
   <main key={view} className={'hunt-main hunt-main-' + view + ' page-' + pagePhase} style={{'--page-direction':pageDirection} as React.CSSProperties} aria-busy={pagePhase==='exit'}>
   {view==='home'&&<HuntStory joined={!!game && !newCode} count={publicStageCount} onJoin={joinHunt} onOverlay={setOverlay}/>}
 
@@ -360,8 +408,8 @@ export default function Home(){
      </div> : <>
       <h2>ASSEMBLE YOUR CREW.</h2>
       <div className="join-segment" role="group" aria-label="Team access">
-       <button aria-pressed={registerMode==='new'} onClick={() => { setRegisterMode('new'); setFormError(''); }}>New team</button>
-       <button aria-pressed={registerMode==='rejoin'} onClick={() => { setRegisterMode('rejoin'); setFormError(''); }}>Join / rejoin</button>
+       <button aria-pressed={registerMode==='new'} onClick={() => { sound.play('click'); setRegisterMode('new'); setFormError(''); }}>New team</button>
+       <button aria-pressed={registerMode==='rejoin'} onClick={() => { sound.play('click'); setRegisterMode('rejoin'); setFormError(''); }}>Join / rejoin</button>
       </div>
       <form key={registerMode} className="hunt-form checkpoint-view-enter" noValidate onSubmit={event => { event.preventDefault(); void register(); }}>
        <label>TEAM NAME<input value={name} onChange={event => { setName(event.target.value); setFormError(''); }} placeholder="The Wild Cards" maxLength={45}/></label>
@@ -371,9 +419,9 @@ export default function Home(){
         <div className="join-player-row">
          <span id="join-player-label">PLAYERS · MAX 4</span>
          <div className="join-stepper" role="group" aria-labelledby="join-player-label">
-          <button type="button" aria-label="Remove one player" disabled={size<=2} onClick={() => setSize(size-1)}><Minus size={18} aria-hidden/></button>
+          <button type="button" aria-label="Remove one player" disabled={size<=2} onClick={() => { sound.play('click'); setSize(size-1); }}><Minus size={18} aria-hidden/></button>
           <output aria-live="polite" aria-label="Players">{size}</output>
-          <button type="button" aria-label="Add one player" disabled={size>=4} onClick={() => setSize(size+1)}><Plus size={18} aria-hidden/></button>
+          <button type="button" aria-label="Add one player" disabled={size>=4} onClick={() => { sound.play('click'); setSize(size+1); }}><Plus size={18} aria-hidden/></button>
          </div>
         </div>
        </> : <><label>YOUR NAME OR USERNAME<input value={memberName} onChange={event=>{setMemberName(event.target.value);setFormError('');}} placeholder="Use the same name each time" maxLength={70} autoComplete="nickname"/></label><label>TEAM CODE<input className="join-rejoin-code" value={accessInput} onChange={event => { setAccessInput(event.target.value.toUpperCase()); setFormError(''); }}
@@ -399,7 +447,7 @@ export default function Home(){
        <JokerOrbit className="victory-joker-orbit"/>
        <div className="victory-joker-levitate">
         <button className="victory-joker" type="button" aria-label="Flip your winning Joker card" aria-pressed={victoryFlipped}
-         onClick={()=>setVictoryFlipped(v=>!v)}>
+         onClick={()=>{sound.play('flip');setVictoryFlipped(v=>!v);}}>
          <span className="victory-joker-inner"><span className="victory-joker-front"><JokerArtwork/></span><span className="victory-joker-back"><b>HUNT<br/>COMPLETE.</b><strong>{game.team.name}</strong>{crewMembers.length>0&&<span className="victory-back-crew">{crewMembers.join(' · ')}</span>}<small>THE JOKER CONCEDES.</small></span></span>
         </button>
        </div>
@@ -427,7 +475,7 @@ export default function Home(){
       <div><span className="eyebrow">WELCOME TO THE GAME,</span>
        <h1>{game.team.name}<span> ✦</span></h1>
        </div>
-      <button className="hunt-refresh" onClick={()=>void refresh()} aria-label="Refresh hunt after organizer assistance"><RefreshCw size={18}/></button><div className="game-timer"><Clock3 size={18}/><div><small>YOUR HUNT TIME</small><strong>{elapsed}</strong></div></div>
+      <button className="hunt-refresh" onClick={()=>{sound.play('click');void refresh();}} aria-label="Refresh hunt after organizer assistance"><RefreshCw size={18}/></button><div className="game-timer"><Clock3 size={18}/><div><small>YOUR HUNT TIME</small><strong>{elapsed}</strong></div></div>
      </div>
      {game.paused&&<div className="paused-banner"><LockKeyhole/> Hunt paused by organizers.</div>}
      <div className="dashboard-grid">
@@ -453,11 +501,11 @@ export default function Home(){
          <div><span className="eyebrow">YOUR CURRENT MISSION</span><h2>{game.stage.title}</h2></div>
         <div className="stage-suit" aria-hidden>{game.stage.suit+'\uFE0E'}</div></div>
         <div className="mission-tabs" role="group" aria-label="Current mission panel">
-         <button aria-pressed={huntPanel==='clue'} onClick={()=>setHuntPanel('clue')}><Eye size={15}/> The clue</button>
-         <button aria-pressed={huntPanel==='checkpoint'} onClick={()=>setHuntPanel('checkpoint')}><ScanLine size={15}/>{game.stage.checkpointVerified?'The puzzle':'Checkpoint'}</button>
+         <button aria-pressed={huntPanel==='clue'} onClick={()=>{sound.play('click');setHuntPanel('clue');}}><Eye size={15}/> The clue</button>
+         <button aria-pressed={huntPanel==='checkpoint'} onClick={()=>{sound.play('click');setHuntPanel('checkpoint');}}><ScanLine size={15}/>{game.stage.checkpointVerified?'The puzzle':'Checkpoint'}</button>
         </div>
         {huntPanel==='clue'&&<div key={'clue-'+game.stage.id} className="mission-clue checkpoint-view-enter"><div className="clue-box"><span><Eye size={17}/> THE JOKER&apos;S CLUE</span><p>“{game.stage.clue}”</p></div>
-         <div className="mission-clue-actions"><button className="btn btn-blue" onClick={()=>setHuntPanel('checkpoint')}>{game.stage.checkpointVerified?'Open puzzle':'At the checkpoint?'} <ArrowRight size={16}/></button></div>
+         <div className="mission-clue-actions"><button className="btn btn-blue" onClick={()=>{sound.play('click');setHuntPanel('checkpoint');}}>{game.stage.checkpointVerified?'Open puzzle':'At the checkpoint?'} <ArrowRight size={16}/></button></div>
         </div>}
         <div className="location-line"><Flag size={19}/><span>{game.stage.locationLabel}</span></div>
         {huntPanel==='checkpoint'&&(!game.stage.checkpointVerified?<div key={'checkpoint-'+game.stage.id} className="checkpoint-area checkpoint-view-enter">
@@ -465,7 +513,7 @@ export default function Home(){
           <p>{game.stage.staffOnly?'This stage needs an organizer to verify your arrival.':"Scan the QR or enter its backup code."}</p></div></div>
          {!game.stage.staffOnly&&<>
           <div className="scan-actions">
-           <button className="btn btn-blue" onClick={()=>setScanning(true)}><ScanLine size={20}/> Scan QR with camera</button>
+           <button className="btn btn-blue" onClick={()=>{sound.play('open');setScanning(true);}}><ScanLine size={20}/> Scan QR with camera</button>
            {scanned&&<button className="btn btn-yellow checkpoint-pop-in" disabled={working||!qrStageMatch} onClick={()=>void verify(scanned,'qr')}>
             <Check size={17}/> Verify scanned QR</button>}
           </div>
@@ -551,9 +599,9 @@ export default function Home(){
       </tbody>
      </table>
      {rankPages>1 && <div className="rank-pagination">
-      <button aria-label="Previous rankings page" disabled={currentRankPage===0} onClick={() => setRankPage(currentRankPage-1)}><ChevronLeft size={19} aria-hidden/></button>
+      <button aria-label="Previous rankings page" disabled={currentRankPage===0} onClick={() => { sound.play('click'); setRankPage(currentRankPage-1); }}><ChevronLeft size={19} aria-hidden/></button>
       <span aria-live="polite">{currentRankPage+1} / {rankPages}</span>
-      <button aria-label="Next rankings page" disabled={currentRankPage===rankPages-1} onClick={() => setRankPage(currentRankPage+1)}><ChevronRight size={19} aria-hidden/></button>
+      <button aria-label="Next rankings page" disabled={currentRankPage===rankPages-1} onClick={() => { sound.play('click'); setRankPage(currentRankPage+1); }}><ChevronRight size={19} aria-hidden/></button>
      </div>}
     </div>
     <p className="rank-footnote"><span className="live-dot live-dot-dark" aria-hidden="true"/> Live standings · updates every 15 seconds</p>
@@ -572,12 +620,14 @@ export default function Home(){
   <HuntTabs view={targetView} joined={!!game && !newCode} navigate={setView}/>
   {((view!=='home'&&loading)||working||savingCard)&&!celebration&&<JokerLoader label={loading&&!working&&!savingCard?'DEALING THE DECK…':loadingLabel}/>}
   {serverError&&<div role="alert" className="global-error">Backend connection needed: {serverError} <button onClick={()=>void refresh()}>Retry</button></div>}
-  {notice&&<div className="toast" role="status"><span>{notice}</span><button onClick={()=>setNotice('')} aria-label="Dismiss"><X size={16}/></button></div>}
+  {notice&&<div className="toast" role="status"><span>{notice}</span><button onClick={()=>{sound.play('click');setNotice('');}} aria-label="Dismiss"><X size={16}/></button></div>}
   {overlay && <HuntDialog key={overlay} overlay={overlay} count={publicStageCount}
    collected={game?.completed ?? []} active={game?.stage?.position}
+   theme={theme} musicOn={musicOn} sfxOn={sfxOn}
+   onTheme={setTheme} onMusic={setMusic} onSfx={setSfx}
    close={() => setOverlay(null)} onJoin={() => { setOverlay(null); joinHunt(); }}/>}
   {celebration&&<CelebrationOverlay key={'card-'+celebration.position} item={celebration} onDone={dismissCelebration}/>}
-  {scanning&&<QrScanner onScan={onScan} onClose={()=>setScanning(false)}/>}
+  {scanning&&<QrScanner onScan={onScan} onClose={()=>{sound.play('close');setScanning(false);}}/>}
  </div>;
 }
 function sessionStorageSafe(key:string){

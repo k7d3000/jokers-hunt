@@ -2569,6 +2569,605 @@ button.team-admin-card { text-align: left; }
  50% { transform: translateY(-5px); filter: drop-shadow(0 5px 6px rgba(185, 68, 111, 0.5)); }
 }
 
+/* ==========================================================================
+   Larger Joker hero deck, fixed leaderboard card fan, Settings & Dark Mode
+   ========================================================================== */
+
+/* Larger Joker + Queen/King card fan on the main menu */
+.story-deck {
+ width: min(100%, 400px);
+ height: min(100%, 390px);
+}
+.deck-orbit {
+ width: min(94cqw, 98cqh);
+}
+.deck-side {
+ height: min(85cqh, 72cqw);
+}
+.joker-levitate {
+ height: min(92cqh, 77cqw);
+}
+@media (min-width: 720px) and (min-height: 550px) {
+ .story-deck {
+  max-width: 590px;
+  height: min(100%, 585px);
+ }
+}
+
+/* Fix collapsed microscopic cards at the bottom of the Player Leaderboard */
+.hunt-main-leaderboard .rank-deck-decoration {
+ flex: none;
+ height: 164px;
+ min-height: 164px;
+ max-height: none;
+ margin: 20px auto 6px;
+}
+.hunt-main-leaderboard .rank-mini-card {
+ width: 88px;
+ height: 128px;
+ max-height: none;
+ bottom: 10px;
+}
+.hunt-main-leaderboard .mini-queen {
+ transform: translateX(-122%) rotate(-19deg);
+}
+.hunt-main-leaderboard .mini-king {
+ transform: translateX(22%) rotate(19deg);
+}
+.hunt-main-leaderboard .mini-joker {
+ transform: translateX(-50%) translateY(-6px);
+ z-index: 1;
+}
+@media (min-width: 720px) {
+ .hunt-main-leaderboard .rank-deck-decoration {
+  height: 192px;
+  min-height: 192px;
+ }
+ .hunt-main-leaderboard .rank-mini-card {
+  width: 104px;
+  height: 151px;
+ }
+}
+
+/* Settings button & Settings modal */
+.hunt-settings-btn {
+ border-color: rgba(255, 247, 228, 0.36);
+ background: rgba(255, 247, 228, 0.08);
+ color: var(--cream);
+ font-weight: 700;
+}
+.settings-list {
+ display: grid;
+ gap: 12px;
+ margin-top: 6px;
+}
+.settings-row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 14px;
+ padding: 13px 14px;
+ border-radius: 7px;
+ background: var(--card);
+ border: 1.5px solid rgba(19, 29, 42, 0.18);
+}
+.settings-info {
+ display: grid;
+ gap: 3px;
+ min-width: 0;
+}
+.settings-info strong {
+ font: 900 14px/1.2 var(--body);
+ color: var(--ink);
+}
+.settings-info span {
+ font-size: 12px;
+ line-height: 1.35;
+ color: var(--muted);
+}
+.settings-segment {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 3px;
+ padding: 3px;
+ border-radius: 6px;
+ background: #efe4cb;
+ border: 1.5px solid var(--ink);
+ flex: none;
+}
+.settings-segment button {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 5px;
+ min-height: 36px;
+ padding: 0 11px;
+ border-radius: 4px;
+ font: 800 12.5px/1 var(--body);
+ color: var(--ink);
+ transition: background-color 180ms ease, color 180ms ease;
+}
+.settings-segment button[aria-pressed='true'] {
+ background: var(--ink);
+ color: var(--yellow);
+}
+.settings-toggle {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 7px;
+ min-width: 82px;
+ min-height: 38px;
+ padding: 0 12px;
+ border-radius: 999px;
+ border: 2px solid var(--ink);
+ background: #ece5d5;
+ color: var(--ink);
+ font: 900 12px/1 var(--body);
+ letter-spacing: .08em;
+ flex: none;
+ transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--enter-ease);
+}
+.settings-toggle.is-on {
+ background: var(--yellow);
+ color: var(--ink);
+ box-shadow: 2px 2px 0 var(--ink);
+}
+.settings-toggle:active {
+ transform: scale(.95);
+}
+@media (max-width: 440px) {
+ .settings-row {
+  flex-direction: column;
+  align-items: stretch;
+ }
+ .settings-segment,
+ .settings-toggle {
+  width: 100%;
+ }
+}
+
+/* ==========================================================================
+   Midnight Dark Mode (inspired by the broadcast venue leaderboard)
+   ========================================================================== */
+html[data-theme='dark'],
+html[data-theme='dark'] body {
+ background: #091827;
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'],
+.hunt-app[data-theme='dark'].hunt-app-leaderboard,
+.hunt-app[data-theme='dark'].hunt-app-game {
+ background: #091827;
+}
+.hunt-app[data-theme='dark'] .hunt-header {
+ background: #06111c;
+ border-bottom-color: rgba(255, 247, 228, 0.14);
+}
+.hunt-app[data-theme='dark'] .hunt-tabs {
+ background: #06111c;
+ border-top: 1px solid rgba(255, 247, 228, 0.12);
+}
+.hunt-app[data-theme='dark'] .hunt-main-leaderboard,
+.hunt-app[data-theme='dark'] .hunt-main-game {
+ background: #091827;
+ color: var(--cream);
+}
+
+/* Dark mode: Main menu & Register grid */
+.hunt-app[data-theme='dark'] .hunt-story.hunt-grid,
+.hunt-app[data-theme='dark'] .hunt-join.hunt-grid {
+ background-color: #091827;
+ background-image:
+  radial-gradient(ellipse 62% 54% at 74% 46%, rgba(255, 213, 47, 0.13), transparent 60%),
+  radial-gradient(ellipse 52% 46% at 14% 12%, rgba(207, 90, 131, 0.2), transparent 58%),
+  linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+ background-size: auto, auto, 44px 44px, 44px 44px;
+}
+
+/* Dark mode: Register / Join card */
+.hunt-app[data-theme='dark'] .join-card {
+ background: #10243a;
+ color: var(--cream);
+ border-color: rgba(255, 213, 47, 0.55);
+ box-shadow: 6px 6px 0 rgba(255, 213, 47, 0.85);
+}
+.hunt-app[data-theme='dark'] .join-segment {
+ background: #081523;
+ border-color: rgba(255, 247, 228, 0.22);
+}
+.hunt-app[data-theme='dark'] .join-segment button {
+ color: #b7c9db;
+}
+.hunt-app[data-theme='dark'] .join-segment button[aria-pressed='true'] {
+ background: var(--yellow);
+ color: var(--ink);
+}
+.hunt-app[data-theme='dark'] .hunt-form input {
+ background: #081523;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.26);
+}
+.hunt-app[data-theme='dark'] .hunt-form input::placeholder {
+ color: #7e96ad;
+}
+.hunt-app[data-theme='dark'] .hunt-form label small,
+.hunt-app[data-theme='dark'] .join-privacy {
+ color: #9cb2c8;
+}
+.hunt-app[data-theme='dark'] .join-privacy svg {
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .join-stepper {
+ border-color: rgba(255, 247, 228, 0.28);
+ background: #081523;
+}
+.hunt-app[data-theme='dark'] .join-stepper button {
+ background: #132b45;
+ color: var(--yellow);
+ border-color: rgba(255, 247, 228, 0.22);
+}
+.hunt-app[data-theme='dark'] .join-code {
+ border-color: rgba(255, 213, 47, 0.55);
+ background: #081523;
+}
+.hunt-app[data-theme='dark'] .join-code button {
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .join-card .hunt-outline {
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.45);
+}
+.hunt-app[data-theme='dark'] .join-reset {
+ color: #b7c9db;
+}
+
+/* Dark mode: Player Leaderboard (matching the broadcast venue vibe!) */
+.hunt-app[data-theme='dark'] .hunt-rankings {
+ background-color: #091827;
+ background-image:
+  radial-gradient(ellipse 56% 42% at 88% 8%, rgba(207, 90, 131, 0.22), transparent 56%),
+  radial-gradient(ellipse 46% 40% at 12% 20%, rgba(255, 213, 47, 0.09), transparent 54%),
+  linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+ background-size: auto, auto, 44px 44px, 44px 44px;
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .rank-hero .hunt-label {
+ color: #8ad8c4;
+}
+.hunt-app[data-theme='dark'] .rank-hero h1 {
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .rank-hero em {
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .rank-intro,
+.hunt-app[data-theme='dark'] .rank-footnote {
+ color: #9eb4ca;
+}
+.hunt-app[data-theme='dark'] .podium-card {
+ background: rgba(255, 255, 255, 0.05);
+ border-color: rgba(255, 247, 228, 0.18);
+ box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .podium-place-1 {
+ background: linear-gradient(180deg, rgba(255, 213, 47, 0.22), rgba(255, 213, 47, 0.05));
+ border-color: rgba(255, 213, 47, 0.72);
+ border-top-color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .podium-place-2 {
+ background: linear-gradient(180deg, rgba(125, 208, 224, 0.16), rgba(255, 255, 255, 0.03));
+ border-color: rgba(125, 208, 224, 0.45);
+ border-top-color: #7dd0e0;
+}
+.hunt-app[data-theme='dark'] .podium-place-3 {
+ background: linear-gradient(180deg, rgba(207, 90, 131, 0.2), rgba(255, 255, 255, 0.03));
+ border-color: rgba(207, 90, 131, 0.5);
+ border-top-color: var(--pink);
+}
+.hunt-app[data-theme='dark'] .podium-name {
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .podium-meta {
+ color: #b7c9db;
+}
+.hunt-app[data-theme='dark'] .rank-card {
+ background: #0f2338;
+ border-color: rgba(255, 247, 228, 0.2);
+ box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .rank-table th {
+ background: #071320;
+ color: #9fb5cd;
+ border-bottom: 1px solid rgba(255, 247, 228, 0.12);
+}
+.hunt-app[data-theme='dark'] .rank-table td {
+ border-bottom-color: rgba(255, 247, 228, 0.1);
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .rank-podium.rank-place-1 {
+ background: rgba(255, 213, 47, 0.11);
+}
+.hunt-app[data-theme='dark'] .hunt-rank-badge {
+ border-color: rgba(255, 247, 228, 0.28);
+ color: var(--cream);
+ background: rgba(255, 255, 255, 0.06);
+}
+.hunt-app[data-theme='dark'] .hunt-rank-badge.rank-first {
+ background: var(--yellow);
+ color: var(--ink);
+ border-color: var(--ink);
+}
+.hunt-app[data-theme='dark'] .rank-podium.rank-place-2 .hunt-rank-badge {
+ background: #c6dce9;
+ color: var(--ink);
+}
+.hunt-app[data-theme='dark'] .rank-podium.rank-place-3 .hunt-rank-badge {
+ background: #eacbd1;
+ color: #542235;
+}
+.hunt-app[data-theme='dark'] .rank-row-self {
+ background: rgba(20, 111, 169, 0.28) !important;
+ box-shadow: inset 4px 0 0 var(--yellow);
+}
+.hunt-app[data-theme='dark'] .rank-you-pill {
+ background: var(--yellow);
+ color: var(--ink);
+}
+.hunt-app[data-theme='dark'] .pip-on {
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .pip-on:nth-child(odd) {
+ color: #f28db2;
+}
+.hunt-app[data-theme='dark'] .pip-off {
+ color: rgba(255, 255, 255, 0.18);
+}
+.hunt-app[data-theme='dark'] .rank-pip-cell small {
+ color: #9eb4ca;
+}
+.hunt-app[data-theme='dark'] .rank-finish-pill {
+ background: rgba(94, 230, 160, 0.16);
+ color: #8af2bc;
+ border-color: rgba(94, 230, 160, 0.36);
+}
+.hunt-app[data-theme='dark'] .rank-play-pill {
+ background: rgba(255, 247, 228, 0.08);
+ color: #c7d8e8;
+ border-color: rgba(255, 247, 228, 0.2);
+}
+.hunt-app[data-theme='dark'] .hunt-rank-empty p {
+ color: #9eb4ca;
+}
+.hunt-app[data-theme='dark'] .rank-pagination {
+ border-top-color: rgba(255, 247, 228, 0.12);
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .rank-pagination button {
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .rank-scatter.scatter-four {
+ color: #8fb6d9;
+}
+
+/* Dark mode: Game Dashboard, Checkpoints, Puzzles & Victory Screen */
+.hunt-app[data-theme='dark'] .game-page {
+ background-color: #091827;
+ background-image:
+  radial-gradient(ellipse 55% 42% at 86% 10%, rgba(207, 90, 131, 0.18), transparent 56%),
+  linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+ background-size: auto, 44px 44px, 44px 44px;
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .dashboard-header h1 {
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .hunt-refresh {
+ border-color: rgba(255, 247, 228, 0.25);
+ background: rgba(255, 247, 228, 0.07);
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .game-timer {
+ background: #06111c;
+ border: 1.5px solid rgba(255, 213, 47, 0.45);
+ border-radius: 6px;
+}
+.hunt-app[data-theme='dark'] .collection-panel,
+.hunt-app[data-theme='dark'] .start-panel,
+.hunt-app[data-theme='dark'] .stage-panel {
+ background: #10243a;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.22);
+ box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
+}
+.hunt-app[data-theme='dark'] .completion-count,
+.hunt-app[data-theme='dark'] .dark-kicker {
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .progress-track {
+ background: rgba(255, 255, 255, 0.12);
+}
+.hunt-app[data-theme='dark'] .card-slot > span,
+.hunt-app[data-theme='dark'] .start-panel p,
+.hunt-app[data-theme='dark'] .logout-link {
+ color: #a7bdd3;
+}
+.hunt-app[data-theme='dark'] .stage-head {
+ background: var(--yellow);
+ color: var(--ink);
+ border-bottom-color: rgba(19, 29, 42, 0.4);
+}
+.hunt-app[data-theme='dark'] .mission-tabs {
+ background: #0b1a2a;
+ border-bottom-color: rgba(255, 247, 228, 0.12);
+}
+.hunt-app[data-theme='dark'] .mission-tabs button {
+ color: #9db4ca;
+}
+.hunt-app[data-theme='dark'] .mission-tabs button[aria-pressed='true'] {
+ background: var(--blue);
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .location-line {
+ color: #b7c9db;
+ border-bottom-color: rgba(255, 247, 228, 0.12);
+}
+.hunt-app[data-theme='dark'] .mission-clue .clue-box {
+ background: rgba(20, 111, 169, 0.2);
+ border-color: rgba(108, 189, 242, 0.35);
+ border-left-color: var(--yellow);
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .mission-clue .clue-box > span {
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .checkpoint-title h3,
+.hunt-app[data-theme='dark'] .challenge-panel h3 {
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .or-divider,
+.hunt-app[data-theme='dark'] .help-text {
+ color: #9ab0c7;
+}
+.hunt-app[data-theme='dark'] .or-divider:before,
+.hunt-app[data-theme='dark'] .or-divider:after {
+ background: rgba(255, 247, 228, 0.18);
+}
+.hunt-app[data-theme='dark'] .code-row input,
+.hunt-app[data-theme='dark'] .answer-row input {
+ background: #081523;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.26);
+}
+.hunt-app[data-theme='dark'] .code-row input:focus,
+.hunt-app[data-theme='dark'] .answer-row input:focus {
+ border-color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .challenge-unlocked {
+ background: rgba(94, 230, 160, 0.14);
+ border-color: rgba(94, 230, 160, 0.34);
+ color: #8af2bc;
+}
+.hunt-app[data-theme='dark'] .challenge-panel .eyebrow {
+ color: #f28db2;
+}
+.hunt-app[data-theme='dark'] .player-support {
+ background: #0c1d30;
+ color: #b7c9db;
+ border-top: 1px solid rgba(255, 247, 228, 0.12);
+}
+.hunt-app[data-theme='dark'] .player-support a {
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .victory-heading p {
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .victory-heading h1 {
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .victory-heading em {
+ color: #f28db2;
+}
+.hunt-app[data-theme='dark'] .victory-joker-orbit {
+ color: rgba(255, 213, 47, 0.72);
+}
+.hunt-app[data-theme='dark'] .victory-flip-prompt {
+ color: #9eb4ca;
+}
+.hunt-app[data-theme='dark'] .victory-summary-card {
+ background: #10243a;
+ border-color: rgba(255, 213, 47, 0.55);
+ box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .victory-mini-label {
+ color: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .victory-team-title {
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .victory-member-pill {
+ background: rgba(255, 213, 47, 0.16);
+ border-color: rgba(255, 213, 47, 0.42);
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .victory-summary-card .victory-result {
+ background: #081523;
+ border-color: rgba(255, 247, 228, 0.16);
+}
+.hunt-app[data-theme='dark'] .victory-result span {
+ color: #9eb4ca;
+}
+.hunt-app[data-theme='dark'] .victory-result > div + div {
+ border-left-color: rgba(255, 247, 228, 0.16);
+}
+.hunt-app[data-theme='dark'] .victory-menu .btn-outline {
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.52);
+}
+
+/* Dark mode: Dialogs (Rules, Settings, Cards) */
+html[data-theme='dark'] .hunt-dialog:not(.hunt-dialog-cards) {
+ background: #10243a;
+ color: var(--cream);
+ border-color: rgba(255, 213, 47, 0.65);
+ box-shadow: 7px 7px 0 var(--yellow);
+}
+html[data-theme='dark'] .hunt-dialog:not(.hunt-dialog-cards) .hunt-label {
+ color: var(--yellow);
+}
+html[data-theme='dark'] .hunt-dialog:not(.hunt-dialog-cards) .hunt-dialog-close {
+ background: #081523;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.35);
+}
+html[data-theme='dark'] .hunt-dialog .hunt-rules li {
+ border-bottom-color: rgba(255, 247, 228, 0.14);
+}
+html[data-theme='dark'] .hunt-dialog .hunt-rules li p {
+ color: #a7bdd3;
+}
+html[data-theme='dark'] .hunt-dialog .rule-number {
+ color: var(--ink);
+}
+html[data-theme='dark'] .settings-row {
+ background: #081523;
+ border-color: rgba(255, 247, 228, 0.16);
+}
+html[data-theme='dark'] .settings-info strong {
+ color: var(--cream);
+}
+html[data-theme='dark'] .settings-info span {
+ color: #9eb4ca;
+}
+html[data-theme='dark'] .settings-segment {
+ background: #10243a;
+ border-color: rgba(255, 247, 228, 0.25);
+}
+html[data-theme='dark'] .settings-segment button {
+ color: #b7c9db;
+}
+html[data-theme='dark'] .settings-segment button[aria-pressed='true'] {
+ background: var(--yellow);
+ color: var(--ink);
+}
+html[data-theme='dark'] .settings-toggle {
+ background: #10243a;
+ color: #b7c9db;
+ border-color: rgba(255, 247, 228, 0.28);
+}
+html[data-theme='dark'] .settings-toggle.is-on {
+ background: var(--yellow);
+ color: var(--ink);
+ border-color: var(--ink);
+}
+
+
 
 
 
