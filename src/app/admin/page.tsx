@@ -155,7 +155,7 @@ export default function AdminPage(){
  </div>;
  return <div className="admin-shell">
   <header className="admin-header"><a href="/" className="admin-brand"><HuntMark/><span>JOKER&apos;S <b>HUNT</b></span><small>CONTROL ROOM</small></a>
-   <div className="admin-nav"><a className="screen-open-link" href="/admin/screen" target="_blank" rel="noopener noreferrer"><Trophy size={17}/> Live display</a><button onClick={()=>void refresh()} aria-label="Refresh dashboard"><RefreshCw size={17} aria-hidden/><span>Refresh</span></button>
+   <div className="admin-nav"><a className="screen-open-link" href="/admin/screen" target="_blank" rel="noopener noreferrer"><Trophy size={16}/><span>Live screen</span></a><button onClick={()=>void refresh()} aria-label="Refresh dashboard"><RefreshCw size={17} aria-hidden/><span>Refresh</span></button>
     <button onClick={()=>void logout()} aria-label="Log out"><LogOut size={17} aria-hidden/><span>Log out</span></button></div></header>
   <div className="admin-wrap">
    <div className="admin-top"><div><span className="eyebrow dark-kicker">GUVOICES × GERMAN FESTIVAL</span>
@@ -164,10 +164,10 @@ export default function AdminPage(){
     <button className={`status-button ${paused?'paused':''}`} onClick={()=>void teamAction(paused?'resume':'pause')}>
      {paused?<Play size={18}/>:<Pause size={18}/>} {paused?'RESUME GAME':'PAUSE GAME'}</button></div>
    <div className="admin-metrics">
-    <div><span>ACTIVE STAGES</span><b>{stages.filter(s=>s.enabled).length}</b><small>in the deck</small></div>
-    <div><span>REGISTERED TEAMS</span><b>{teams.length}</b><small>ready to play</small></div>
-    <div><span>FINISHED TEAMS</span><b>{teams.filter(t=>t.finishedAt).length}</b><small>Joker defeated</small></div>
-    <div><span>GAME STATUS</span><b className="status-text">{paused?'PAUSED':'LIVE'}</b><small>organizer controlled</small></div>
+    <div className="metric-card metric-blue"><span>ACTIVE STAGES</span><b>{stages.filter(s=>s.enabled).length}</b><small>in the deck</small></div>
+    <div className="metric-card metric-yellow"><span>REGISTERED TEAMS</span><b>{teams.length}</b><small>ready to play</small></div>
+    <div className="metric-card metric-pink"><span>FINISHED TEAMS</span><b>{teams.filter(t=>t.finishedAt).length}</b><small>Joker defeated</small></div>
+    <div className={`metric-card ${paused?'metric-paused':'metric-live'}`}><span>GAME STATUS</span><b className="status-text">{paused?'PAUSED':'LIVE'}</b><small>organizer controlled</small></div>
    </div>
    <div className="admin-tabs">
     <button className={tab==='stages'?'selected':''} aria-pressed={tab==='stages'} onClick={()=>setTab('stages')}><Edit3 size={17} aria-hidden/> Stage editor</button>
@@ -181,7 +181,10 @@ export default function AdminPage(){
     {stages.slice().sort((a,b)=>a.position-b.position).map((s,i)=><div className="stage-admin-row" key={s.id}>
      <div className="stage-admin-suit">{s.suit}</div>
      <div className="stage-admin-info"><b>{String(s.position).padStart(2,'0')} / {s.title}</b><span>{s.locationLabel}</span>
-      <small>{s.staffOnly?'STAFF VERIFIED':'QR + BACKUP'} · {s.enabled?'ENABLED':'DISABLED'}</small></div>
+      <div className="stage-admin-pills">
+       <span className={'admin-pill '+(s.staffOnly?'pill-staff':'pill-qr')}>{s.staffOnly?'STAFF VERIFIED':'QR + BACKUP'}</span>
+       <span className={'admin-pill '+(s.enabled?'pill-live':'pill-off')}>{s.enabled?'ENABLED':'DISABLED'}</span>
+      </div></div>
      <div className="admin-row-controls">
       <button title="Move earlier" disabled={i===0} onClick={()=>void move(s.id,-1)}><ChevronUp size={18}/></button>
       <button title="Move later" disabled={i===stages.length-1} onClick={()=>void move(s.id,1)}><ChevronDown size={18}/></button>

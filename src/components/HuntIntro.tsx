@@ -74,13 +74,12 @@ export function HuntStory({ joined, count, onJoin, onOverlay }: {
  const [flipped, setFlipped] = useState(false);
  return <section className="hunt-story hunt-grid">
   <div className="story-frame">
-   <div className="story-heading">
-
-
+   <div className="story-heading story-stagger-1">
+    <div className="story-eyebrow"><span className="live-dot" aria-hidden="true"/> LIVE CAMPUS HUNT · {count} CARDS</div>
     <h1>THE<br/>{' '}<em>JOKER&apos;S</em><br/>{' '}HUNT<span>.</span></h1>
-    <p className="story-tagline"><strong>Can you outsmart the Joker?</strong></p>
+    <p className="story-tagline"><strong>Can you outsmart the Joker?</strong> Find the checkpoints, crack every riddle, and claim the final card.</p>
    </div>
-   <div className="story-deal">
+   <div className="story-deal story-stagger-2">
     <div className="story-deck">
      <JokerOrbit className="deck-orbit"/>
      <span className="deck-spark deck-spark-top" aria-hidden>✦</span>
@@ -98,11 +97,11 @@ export function HuntStory({ joined, count, onJoin, onOverlay }: {
        </span>
       </button>
      </div>
-
+     <span className="deck-flip-hint" aria-hidden="true">{flipped ? 'TAP TO TURN BACK' : 'TAP JOKER TO FLIP'}</span>
     </div>
    </div>
-   <div className="story-actions">
-    <button className="hunt-button hunt-yellow" onClick={onJoin}>{joined ? 'CONTINUE MY HUNT' : 'START THE HUNT'} <ArrowRight size={19} aria-hidden/></button>
+   <div className="story-actions story-stagger-3">
+    <button className="hunt-button hunt-yellow story-cta" onClick={onJoin}>{joined ? 'CONTINUE MY HUNT' : 'START THE HUNT'} <ArrowRight size={19} aria-hidden/></button>
     <div>
      <button className="hunt-button hunt-ghost" onClick={() => onOverlay('rules')}><HelpCircle size={17} aria-hidden/> HOW TO PLAY</button>
      <button className="hunt-button hunt-ghost" onClick={() => onOverlay('cards')}><Layers size={17} aria-hidden/> THE {count} CARDS</button>
