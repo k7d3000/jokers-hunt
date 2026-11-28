@@ -102,7 +102,7 @@ export default function Home(){
  const [shakeTarget,setShakeTarget]=useState<'code'|'answer'|null>(null);
  const [loadingLabel,setLoadingLabel]=useState('DEALING THE DECK…');
  const [savingCard,setSavingCard]=useState(false);
- const [theme,setThemeState]=useState<HuntTheme>('light');
+ const [theme,setThemeState]=useState<HuntTheme>('dark');
  const [musicOn,setMusicState]=useState(false);
  const [sfxOn,setSfxState]=useState(true);
  const setTheme=(next:HuntTheme)=>{

@@ -474,11 +474,11 @@ button, select { user-select: none; }
  .admin-login-art .hunt-mark { width: 42px; height: 42px; margin: 0; }
  .admin-login-art .back-home { display: flex; gap: 7px; align-items: center; min-height: 44px; }
  .admin-login-form { background: transparent; padding: 0 clamp(16px, 6vw, 50px) 25px; }
- .admin-form-card { display: grid; gap: 10px; background: var(--cream); border: 2px solid var(--ink); border-radius: 5px; padding: clamp(14px, 4vw, 28px); box-shadow: 5px 5px 0 var(--yellow); }
+ .admin-form-card { display: grid; gap: 10px; background: var(--cream); color: var(--ink); border: 2px solid var(--ink); border-radius: 5px; padding: clamp(14px, 4vw, 28px); box-shadow: 5px 5px 0 var(--yellow); }
  .admin-form-card h2 { margin: 0; font: 400 clamp(23px, 6vw, 36px)/1 var(--display); letter-spacing: -.04em; }
  .admin-form-card > p:not(.hunt-error) { margin: 0; color: var(--muted); }
  .admin-form-card .hunt-form { gap: 12px; }
- .admin-shell { background: var(--cream); }
+ .admin-shell { background: var(--cream); color: var(--ink); }
  .admin-header {
   min-height: calc(64px + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) clamp(12px, 4vw, 42px) 0;
