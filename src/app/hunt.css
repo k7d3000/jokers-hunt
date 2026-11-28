@@ -2233,7 +2233,7 @@ button.team-admin-card { text-align: left; }
 .rank-list-head,
 .rank-row-item {
  display: grid;
- grid-template-columns: 50px minmax(0, 1fr) minmax(96px, 148px) auto;
+ grid-template-columns: 50px minmax(0, 1fr) minmax(104px, 148px) minmax(76px, auto);
  gap: 12px;
  align-items: center;
  padding: 0 16px;
@@ -2243,7 +2243,10 @@ button.team-admin-card { text-align: left; }
  background: var(--deep);
  color: rgba(255, 247, 228, 0.78);
  font: 800 11px/1 var(--body);
- letter-spacing: .1em;
+ letter-spacing: .09em;
+}
+.rank-list-head span {
+ white-space: nowrap;
 }
 .rank-list-head span:last-child {
  text-align: right;
@@ -2356,9 +2359,16 @@ button.team-admin-card { text-align: left; }
  }
  .rank-list-head,
  .rank-row-item {
-  grid-template-columns: 40px minmax(0, 1fr) 54px auto;
+  grid-template-columns: 42px minmax(0, 1fr) 52px 72px;
   gap: 8px;
   padding-inline: 12px;
+ }
+ .rank-list-head {
+  font-size: 10px;
+  letter-spacing: .07em;
+ }
+ .rank-list-head span:nth-child(3) {
+  text-align: right;
  }
  .rank-mini-bar { display: none; }
  .rank-progress-cell { justify-content: flex-end; }

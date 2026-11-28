@@ -607,7 +607,7 @@ export default function Home(){
 
      {restRanks.length>0 ? <div className="rank-card rank-board-card">
       <div className="rank-list-head" aria-hidden="true">
-       <span>RANK</span><span>TEAM</span><span>PROGRESS</span><span>STATUS</span>
+       <span>RANK</span><span>TEAM</span><span>CARDS</span><span>STATUS</span>
       </div>
       <div key={currentRankPage} className="rank-list checkpoint-view-enter" role="list" aria-label="Standings from rank 4 onwards">
        {restRanks.slice(currentRankPage*rankPageSize,currentRankPage*rankPageSize+rankPageSize).map(row=>{
