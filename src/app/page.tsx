@@ -2,14 +2,14 @@
 
 import { useState,useEffect,useCallback,useMemo,useRef } from 'react';
 import {
- ArrowRight,ArrowUpRight,Check,CheckCircle2,ChevronLeft,ChevronRight,Clock3,Copy,Download,Eye,Flag,
+ ArrowRight,ArrowUpRight,Check,CheckCircle2,ChevronLeft,ChevronRight,Clock3,Copy,Crown,Download,Eye,Flag,
  HelpCircle,LockKeyhole,LogOut,Minus,Plus,RefreshCw,ScanLine,ShieldCheck,Sparkles,Trophy,X
 } from 'lucide-react';
 import { captainPhoneSchema } from '@/lib/team-input';
 import { downloadVictoryCard } from '@/lib/victory-card';
 import { sound } from '@/lib/sound';
 import QrScanner from '@/components/QrScanner';
-import { JokerArtwork, CollectionCard, CourtArtwork, LeaderboardArtwork, PlayingCardArtwork } from '@/components/HuntArtwork';
+import { JokerArtwork, CollectionCard, LeaderboardArtwork, PlayingCardArtwork } from '@/components/HuntArtwork';
 import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerLoader,JokerOrbit,suits,type HuntOverlay,type HuntTheme,type HuntView } from '@/components/HuntIntro';
 
 type Stage={
@@ -335,8 +335,13 @@ export default function Home(){
   finally{setWorking(false);}
  }
  const joinHunt=()=>setView(game&&!newCode?'game':'register');
- const rankPages=Math.max(1,Math.ceil(ranks.length/rankPageSize));
+ const topRanks=ranks.slice(0,3);
+ const podiumOrder=topRanks.length===3?[topRanks[1],topRanks[0],topRanks[2]]:topRanks;
+ const restRanks=ranks.slice(3);
+ const rankPages=Math.max(1,Math.ceil(restRanks.length/rankPageSize));
  const currentRankPage=Math.min(rankPage,rankPages-1);
+ const finishedTeams=ranks.filter(row=>row.finished).length;
+ const myRankRow=game?.team.name?ranks.find(row=>row.name===game.team.name):undefined;
  const elapsed=game?.team.startedAt?duration(
   ((game.paused&&game.pausedAt?new Date(game.pausedAt).getTime():clock)-
   new Date(game.team.startedAt).getTime())/1000
@@ -543,7 +548,7 @@ export default function Home(){
   </section>}
 
   {view==='leaderboard'&&<section className="hunt-rankings">
-   <div className="rank-frame">
+   <div className="rank-frame rank-frame-v2">
     <div className="rank-hero">
      <div>
       <p className="hunt-label"><span className="live-dot live-dot-dark" aria-hidden="true"/> LIVE STANDINGS</p>
@@ -551,68 +556,87 @@ export default function Home(){
      </div>
      <div className="rank-trophy-scene"><LeaderboardArtwork/></div>
     </div>
-    <p className="rank-intro">Who is playing the strongest hand?</p>
-    {ranks.length>0 && currentRankPage===0 && <div className="rank-podium-strip" aria-label="Top three teams">
-     {[ranks[1],ranks[0],ranks[2]].filter((r):r is Rank=>!!r).map(row=>{
-      const isMe=!!game?.team.name&&row.name===game.team.name;
-      return <div key={row.rank} className={'podium-card podium-place-'+row.rank+(isMe?' podium-self':'')}>
-       <div className="podium-top">
-        <span className="podium-medal">{row.rank===1?<Trophy size={14} aria-hidden/>:'#'+row.rank}</span>
-        {isMe&&<span className="rank-you-pill">YOU</span>}
-       </div>
-       <strong className="podium-name" title={row.name}>{row.name}</strong>
-       <div className="podium-pips" aria-label={`${row.stages} of ${row.total} cards`}>
-        {Array.from({length:Math.min(row.total,8)},(_,idx)=><span key={idx} className={idx<row.stages?'pip-on':'pip-off'}>{suits[idx%suits.length]}</span>)}
-       </div>
-       <span className="podium-meta">{row.elapsedSeconds!==null?duration(row.elapsedSeconds):row.finished?'Finished':`${row.stages}/${row.total} · In play`}</span>
-      </div>;
-     })}
-    </div>}
-    <div className="rank-card">
-     <table className="rank-table">
-      <caption className="sr-only">Team standings</caption>
-      <thead><tr><th scope="col">RANK</th><th scope="col">TEAM</th><th scope="col">CARDS</th><th scope="col">STATUS</th></tr></thead>
-      <tbody key={currentRankPage} className="checkpoint-view-enter">
-       {ranks.length===0 ? <tr><td colSpan={4}><div className="hunt-rank-empty">
-        <Trophy size={26} aria-hidden/><h2>THE DECK IS STILL SHUFFLING.</h2>
-        <p>No teams to rank yet. Be the first to make your mark!</p>
-        <button className="hunt-button hunt-yellow" onClick={joinHunt}>{game && !newCode ? 'CONTINUE MY HUNT' : 'JOIN THE HUNT'} <ArrowRight size={17} aria-hidden/></button>
-       </div></td></tr>
-       : ranks.slice(currentRankPage*rankPageSize,currentRankPage*rankPageSize+rankPageSize).map(row => {
-        const isMe=!!game?.team.name&&row.name===game.team.name;
-        return <tr key={row.rank} className={(row.rank<=3?'rank-podium rank-place-'+row.rank:'')+(isMe?' rank-row-self':'')}>
-         <td><span className={'hunt-rank-badge' + (row.rank===1 ? ' rank-first' : '')}>{pads(row.rank)}</span></td>
-         <td className="hunt-rank-name"><span className="rank-name-wrap" title={row.name}><b>{row.name}</b>{isMe&&<em className="rank-you-pill">YOU</em>}</span></td>
-         <td className="hunt-rank-number">
-          <div className="rank-pip-cell">
-           <span className="rank-pips" aria-hidden="true">
-            {Array.from({length:Math.min(row.total,8)},(_,idx)=><i key={idx} className={idx<row.stages?'pip-on':'pip-off'}>{suits[idx%suits.length]}</i>)}
-           </span>
-           <small>{row.stages}/{row.total}</small>
-          </div>
-         </td>
-         <td className="hunt-rank-time">
-          {row.elapsedSeconds!==null ? <span className="rank-finish-pill">{duration(row.elapsedSeconds)}</span> : row.finished ? <span className="rank-finish-pill">Finished</span> : <span className="rank-play-pill">In play</span>}
-         </td>
-        </tr>;
-       })}
-      </tbody>
-     </table>
-     {rankPages>1 && <div className="rank-pagination">
-      <button aria-label="Previous rankings page" disabled={currentRankPage===0} onClick={() => { sound.play('click'); setRankPage(currentRankPage-1); }}><ChevronLeft size={19} aria-hidden/></button>
-      <span aria-live="polite">{currentRankPage+1} / {rankPages}</span>
-      <button aria-label="Next rankings page" disabled={currentRankPage===rankPages-1} onClick={() => { sound.play('click'); setRankPage(currentRankPage+1); }}><ChevronRight size={19} aria-hidden/></button>
+
+    {ranks.length>0 && <div className="rank-summary-bar" aria-label="Leaderboard summary">
+     <div className="rank-stat-chip">
+      <strong>{ranks.length}</strong>
+      <span>{ranks.length===1?'Team':'Teams'}</span>
+     </div>
+     <div className="rank-stat-chip">
+      <strong>{finishedTeams}</strong>
+      <span>Finished</span>
+     </div>
+     {myRankRow && <div className="rank-stat-chip rank-stat-self">
+      <strong>#{myRankRow.rank}</strong>
+      <span>Your Rank</span>
      </div>}
-    </div>
+    </div>}
+
+    {ranks.length===0 ? <div className="rank-card">
+     <div className="hunt-rank-empty">
+      <Trophy size={28} aria-hidden/>
+      <h2>THE DECK IS STILL SHUFFLING.</h2>
+      <p>No teams to rank yet. Be the first to make your mark!</p>
+      <button className="hunt-button hunt-yellow" onClick={joinHunt}>{game && !newCode ? 'CONTINUE MY HUNT' : 'JOIN THE HUNT'} <ArrowRight size={17} aria-hidden/></button>
+     </div>
+    </div> : <>
+     <div className="rank-podium-strip" data-count={podiumOrder.length} aria-label="Top leaders">
+      {podiumOrder.map(row=>{
+       const isMe=!!game?.team.name&&row.name===game.team.name;
+       const pct=row.total?Math.min(100,Math.round((row.stages/row.total)*100)):0;
+       return <article key={row.rank} className={'podium-card podium-place-'+row.rank+(isMe?' podium-self':'')}>
+        <div className="podium-top">
+         <span className="podium-medal">
+          {row.rank===1?<><Crown size={13} aria-hidden/> #1</>:'#'+row.rank}
+         </span>
+         {isMe&&<span className="rank-you-pill">YOU</span>}
+        </div>
+        <strong className="podium-name" title={row.name}>{row.name}</strong>
+        <div className="podium-bar" role="progressbar" aria-valuenow={row.stages} aria-valuemin={0} aria-valuemax={row.total} aria-label={`${row.stages} of ${row.total} stages completed`}>
+         <span style={{width:pct+'%'}}/>
+        </div>
+        <div className="podium-foot">
+         <span className="podium-count">{row.stages}/{row.total}</span>
+         <span className={'podium-status'+(row.finished?' is-finished':'')}>
+          {row.elapsedSeconds!==null?duration(row.elapsedSeconds):row.finished?'Finished':'In play'}
+         </span>
+        </div>
+       </article>;
+      })}
+     </div>
+
+     {restRanks.length>0 ? <div className="rank-card rank-board-card">
+      <div className="rank-list-head" aria-hidden="true">
+       <span>RANK</span><span>TEAM</span><span>PROGRESS</span><span>STATUS</span>
+      </div>
+      <div key={currentRankPage} className="rank-list checkpoint-view-enter" role="list" aria-label="Standings from rank 4 onwards">
+       {restRanks.slice(currentRankPage*rankPageSize,currentRankPage*rankPageSize+rankPageSize).map(row=>{
+        const isMe=!!game?.team.name&&row.name===game.team.name;
+        const pct=row.total?Math.min(100,Math.round((row.stages/row.total)*100)):0;
+        return <div key={row.rank} role="listitem" className={'rank-row-item'+(isMe?' rank-row-self':'')}>
+         <span className="hunt-rank-badge">{pads(row.rank)}</span>
+         <span className="rank-name-wrap" title={row.name}><b>{row.name}</b>{isMe&&<em className="rank-you-pill">YOU</em>}</span>
+         <div className="rank-progress-cell">
+          <div className="rank-mini-bar" aria-hidden="true"><span style={{width:pct+'%'}}/></div>
+          <small>{row.stages}/{row.total}</small>
+         </div>
+         <div className="rank-status-cell">
+          {row.elapsedSeconds!==null?<span className="rank-finish-pill">{duration(row.elapsedSeconds)}</span>:row.finished?<span className="rank-finish-pill">Finished</span>:<span className="rank-play-pill">In play</span>}
+         </div>
+        </div>;
+       })}
+      </div>
+      {rankPages>1 && <div className="rank-pagination">
+       <button aria-label="Previous rankings page" disabled={currentRankPage===0} onClick={() => { sound.play('click'); setRankPage(currentRankPage-1); }}><ChevronLeft size={19} aria-hidden/></button>
+       <span aria-live="polite">{currentRankPage+1} / {rankPages}</span>
+       <button aria-label="Next rankings page" disabled={currentRankPage===rankPages-1} onClick={() => { sound.play('click'); setRankPage(currentRankPage+1); }}><ChevronRight size={19} aria-hidden/></button>
+      </div>}
+     </div> : <div className="rank-podium-note">
+      {ranks.length===1?'1 team is on the board — more crews appear below as they join.':'All '+ranks.length+' teams are on the podium — more crews appear below as they join.'}
+     </div>}
+    </>}
+
     <p className="rank-footnote"><span className="live-dot live-dot-dark" aria-hidden="true"/> Live standings · updates every 15 seconds</p>
-    <div className="rank-deck-decoration" aria-hidden="true">
-     <span className="rank-scatter scatter-one">✦</span><span className="rank-scatter scatter-two">✧</span>
-     <span className="rank-scatter scatter-three">♦</span><span className="rank-scatter scatter-four">♣</span>
-     <div className="rank-mini-card mini-queen"><CourtArtwork rank="Q" suit="♠"/></div>
-     <div className="rank-mini-card mini-king"><CourtArtwork rank="K" suit="♦"/></div>
-     <div className="rank-mini-card mini-joker"><JokerArtwork decorative/></div>
-     <span className="rank-scatter scatter-five">✦</span>
-    </div>
    </div>
   </section>}
   {view!=='home'&&helpPhone&&<div className="player-support"><HelpCircle size={17} aria-hidden/><span>Need help or lost your code? <a href={'tel:'+helpPhone.replace(/[^+0-9]/g,'')}>Call {helpPhone}</a></span></div>}

@@ -2043,7 +2043,7 @@ button.team-admin-card { text-align: left; }
  .deck-flip-hint { display: none; }
 }
 
-/* 2. Player Leaderboard: Top-3 Podium strip, suit pips, and self-team highlight */
+/* 2. Player Leaderboard: Clean summary bar, refined Top-3 Podium, and #4+ standings */
 .hunt-main-leaderboard {
  overflow-y: auto !important;
  overscroll-behavior: contain;
@@ -2052,10 +2052,11 @@ button.team-admin-card { text-align: left; }
  height: auto;
  min-height: 100%;
 }
-.hunt-main-leaderboard .rank-frame {
+.hunt-main-leaderboard .rank-frame-v2 {
  height: auto;
- padding-block: 16px 24px;
- gap: 2px;
+ max-width: 780px;
+ padding-block: 18px 32px;
+ gap: 16px;
 }
 .rank-hero .hunt-label {
  display: inline-flex;
@@ -2066,59 +2067,101 @@ button.team-admin-card { text-align: left; }
 .rank-hero h1 {
  letter-spacing: -.032em;
 }
+.rank-summary-bar {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 10px;
+}
+.rank-stat-chip {
+ display: inline-flex;
+ align-items: baseline;
+ gap: 8px;
+ padding: 8px 14px;
+ border-radius: 999px;
+ background: var(--card);
+ border: 1.5px solid rgba(19, 29, 42, 0.2);
+ box-shadow: 2px 2px 0 rgba(19, 29, 42, 0.12);
+}
+.rank-stat-chip strong {
+ font: 900 15px/1 var(--body);
+ color: var(--ink);
+ font-variant-numeric: tabular-nums;
+}
+.rank-stat-chip span {
+ font: 800 11px/1 var(--body);
+ letter-spacing: .08em;
+ text-transform: uppercase;
+ color: var(--muted);
+}
+.rank-stat-self {
+ background: #fff4c2;
+ border-color: var(--ink);
+ box-shadow: 2px 2px 0 var(--ink);
+}
+.rank-stat-self span {
+ color: var(--ink);
+}
 .rank-podium-strip {
  display: grid;
  grid-template-columns: repeat(3, minmax(0, 1fr));
- gap: 10px;
+ gap: 12px;
  align-items: end;
- margin: 2px 0 14px;
+ margin: 4px 0 2px;
+}
+.rank-podium-strip[data-count='1'] {
+ grid-template-columns: minmax(0, 320px);
+ justify-content: center;
+}
+.rank-podium-strip[data-count='2'] {
+ grid-template-columns: repeat(2, minmax(0, 290px));
+ justify-content: center;
 }
 .podium-card {
  display: grid;
- gap: 6px;
- padding: 11px 10px 10px;
+ gap: 10px;
+ padding: 14px 14px 13px;
  border: 2px solid var(--ink);
- border-radius: 7px;
+ border-radius: 10px;
  background: var(--card);
  box-shadow: 4px 4px 0 var(--ink);
- text-align: center;
+ text-align: left;
  min-width: 0;
+ transition: transform 200ms var(--enter-ease);
 }
 .podium-place-1 {
- background: linear-gradient(180deg, #fff6cc, #fffaf0);
- border-top: 5px solid #e0ad00;
- transform: translateY(-4px);
+ background: linear-gradient(175deg, #fff6cc 0%, #fffdf5 65%);
+ border-top: 5px solid #d9a300;
+ transform: translateY(-6px);
  box-shadow: 5px 7px 0 var(--ink);
 }
 .podium-place-2 {
- background: linear-gradient(180deg, #e7f1f7, #fffaf0);
+ background: linear-gradient(175deg, #e9f2f8 0%, #fffdf8 65%);
  border-top: 5px solid var(--blue);
 }
 .podium-place-3 {
- background: linear-gradient(180deg, #f8e4ea, #fffaf0);
+ background: linear-gradient(175deg, #f9e6ec 0%, #fffdf8 65%);
  border-top: 5px solid var(--pink-text);
 }
 .podium-self {
- outline: 2px solid var(--blue);
- outline-offset: 2px;
+ outline: none;
 }
 .podium-top {
  display: flex;
  align-items: center;
- justify-content: center;
- gap: 6px;
+ justify-content: space-between;
+ gap: 8px;
 }
 .podium-medal {
  display: inline-flex;
  align-items: center;
  justify-content: center;
  gap: 4px;
- min-width: 28px;
+ min-width: 30px;
  height: 24px;
- padding: 0 7px;
- border-radius: 4px;
- border: 1px solid var(--ink);
- font: 900 12px/1 var(--body);
+ padding: 0 8px;
+ border-radius: 999px;
+ border: 1.5px solid var(--ink);
+ font: 900 11.5px/1 var(--body);
  background: var(--cream);
  color: var(--ink);
 }
@@ -2127,83 +2170,146 @@ button.team-admin-card { text-align: left; }
 }
 .podium-name {
  display: block;
- font: 900 clamp(12.5px, 2.2vw, 15px)/1.2 var(--body);
+ font: 900 clamp(14px, 2vw, 16.5px)/1.25 var(--body);
  color: var(--ink);
  overflow: hidden;
  white-space: nowrap;
  text-overflow: ellipsis;
 }
-.podium-pips {
- display: flex;
- justify-content: center;
- gap: 3px;
- font: 900 13px/1 Georgia, serif;
+.podium-bar {
+ height: 6px;
+ border-radius: 999px;
+ background: rgba(19, 29, 42, 0.11);
+ overflow: hidden;
 }
-.podium-meta {
- font: 800 11px/1.2 var(--body);
- color: var(--muted);
+.podium-bar span {
+ display: block;
+ height: 100%;
+ border-radius: 999px;
+ background: var(--blue);
+ transition: width 450ms var(--enter-ease);
+}
+.podium-place-1 .podium-bar span {
+ background: #d9a300;
+}
+.podium-place-3 .podium-bar span {
+ background: var(--pink-text);
+}
+.podium-foot {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
  font-variant-numeric: tabular-nums;
+}
+.podium-count {
+ font: 900 12px/1 var(--body);
+ color: var(--ink);
+}
+.podium-status {
+ font: 800 11.5px/1 var(--body);
+ color: var(--muted);
+ white-space: nowrap;
+}
+.podium-status.is-finished {
+ color: #196b45;
 }
 .rank-you-pill {
  display: inline-flex;
  align-items: center;
- padding: 2px 6px;
+ padding: 3px 7px;
  border-radius: 999px;
- background: var(--blue);
- color: var(--cream);
- font: 900 9px/1.2 var(--body);
- letter-spacing: .08em;
+ background: var(--ink);
+ color: var(--yellow);
+ font: 900 9.5px/1 var(--body);
+ letter-spacing: .09em;
  font-style: normal;
  flex: none;
 }
+.rank-board-card {
+ overflow: hidden;
+ border-radius: 10px;
+}
+.rank-list-head,
+.rank-row-item {
+ display: grid;
+ grid-template-columns: 50px minmax(0, 1fr) minmax(96px, 148px) auto;
+ gap: 12px;
+ align-items: center;
+ padding: 0 16px;
+}
+.rank-list-head {
+ height: 38px;
+ background: var(--deep);
+ color: rgba(255, 247, 228, 0.78);
+ font: 800 11px/1 var(--body);
+ letter-spacing: .1em;
+}
+.rank-list-head span:last-child {
+ text-align: right;
+}
+.rank-row-item {
+ min-height: 54px;
+ padding-block: 10px;
+ border-bottom: 1px solid rgba(19, 29, 42, 0.1);
+ transition: background-color 160ms ease;
+}
+.rank-row-item:last-child {
+ border-bottom: 0;
+}
+.rank-row-item:hover {
+ background: rgba(19, 29, 42, 0.03);
+}
 .rank-row-self {
- background: rgba(20, 111, 169, 0.1) !important;
- box-shadow: inset 4px 0 0 var(--blue);
+ background: rgba(255, 213, 47, 0.16) !important;
+ box-shadow: inset 4px 0 0 var(--ink);
 }
 .rank-name-wrap {
  display: flex !important;
  align-items: center;
- gap: 7px;
+ gap: 8px;
  min-width: 0;
 }
 .rank-name-wrap b {
- font-weight: 800;
+ font: 800 14.5px/1.25 var(--body);
  overflow: hidden;
  white-space: nowrap;
  text-overflow: ellipsis;
 }
-.rank-pip-cell {
- display: inline-flex;
+.rank-progress-cell {
+ display: flex;
  align-items: center;
- justify-content: center;
- gap: 7px;
+ gap: 9px;
 }
-.rank-pips {
- display: inline-flex;
- gap: 2px;
- font: 900 13px/1 Georgia, serif;
+.rank-mini-bar {
+ flex: 1;
+ height: 6px;
+ border-radius: 999px;
+ background: rgba(19, 29, 42, 0.11);
+ overflow: hidden;
 }
-.rank-pips i {
- font-style: normal;
+.rank-mini-bar span {
+ display: block;
+ height: 100%;
+ border-radius: 999px;
+ background: var(--blue);
+ transition: width 450ms var(--enter-ease);
 }
-.pip-on {
- color: var(--pink-text);
-}
-.pip-on:nth-child(odd) {
- color: var(--blue);
-}
-.pip-off {
- color: rgba(19, 29, 42, 0.18);
-}
-.rank-pip-cell small {
+.rank-progress-cell small {
  font: 800 12px/1 var(--body);
  color: var(--muted);
+ font-variant-numeric: tabular-nums;
+ min-width: 26px;
+ text-align: right;
+}
+.rank-status-cell {
+ text-align: right;
 }
 .rank-finish-pill,
 .rank-play-pill {
  display: inline-flex;
  align-items: center;
- padding: 4px 8px;
+ padding: 4px 9px;
  border-radius: 999px;
  font: 800 11.5px/1.1 var(--body);
  font-variant-numeric: tabular-nums;
@@ -2215,25 +2321,48 @@ button.team-admin-card { text-align: left; }
  border: 1px solid rgba(33, 132, 86, 0.28);
 }
 .rank-play-pill {
- background: rgba(20, 111, 169, 0.09);
- color: var(--deep);
- border: 1px solid rgba(20, 111, 169, 0.22);
+ background: rgba(19, 29, 42, 0.06);
+ color: var(--muted);
+ border: 1px solid rgba(19, 29, 42, 0.12);
 }
-.hunt-main-leaderboard .rank-table th {
- letter-spacing: .1em;
- padding-block: 10px;
+.rank-podium-note {
+ padding: 13px 16px;
+ border-radius: 10px;
+ border: 1.5px dashed rgba(19, 29, 42, 0.22);
+ background: rgba(255, 250, 240, 0.65);
+ text-align: center;
+ font: 700 13px/1.4 var(--body);
+ color: var(--muted);
 }
 .hunt-main-leaderboard .rank-footnote {
  display: inline-flex;
  align-items: center;
+ justify-content: center;
  gap: 8px;
+ margin-top: 2px;
  font-weight: 700;
 }
 @media (max-width: 560px) {
- .rank-podium-strip { gap: 6px; }
- .podium-card { padding: 8px 6px; }
- .rank-pips { display: none; }
- .rank-finish-pill, .rank-play-pill { padding: 3px 6px; font-size: 11px; }
+ .rank-podium-strip,
+ .rank-podium-strip[data-count='1'],
+ .rank-podium-strip[data-count='2'] {
+  grid-template-columns: 1fr;
+  gap: 10px;
+ }
+ .podium-place-1 {
+  order: -1;
+  transform: none;
+  box-shadow: 4px 4px 0 var(--ink);
+ }
+ .rank-list-head,
+ .rank-row-item {
+  grid-template-columns: 40px minmax(0, 1fr) 54px auto;
+  gap: 8px;
+  padding-inline: 12px;
+ }
+ .rank-mini-bar { display: none; }
+ .rank-progress-cell { justify-content: flex-end; }
+ .rank-finish-pill, .rank-play-pill { padding: 3px 7px; font-size: 11px; }
 }
 
 /* 3. Admin Venue Broadcast Leaderboard (/admin/screen) */
@@ -2843,7 +2972,25 @@ html[data-theme='dark'] body {
 .hunt-app[data-theme='dark'] .rank-hero em {
  color: var(--yellow);
 }
-.hunt-app[data-theme='dark'] .rank-intro,
+.hunt-app[data-theme='dark'] .rank-stat-chip {
+ background: rgba(255, 255, 255, 0.05);
+ border-color: rgba(255, 247, 228, 0.16);
+ box-shadow: none;
+}
+.hunt-app[data-theme='dark'] .rank-stat-chip strong {
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .rank-stat-chip span {
+ color: #9eb4ca;
+}
+.hunt-app[data-theme='dark'] .rank-stat-self {
+ background: rgba(255, 213, 47, 0.16);
+ border-color: rgba(255, 213, 47, 0.55);
+}
+.hunt-app[data-theme='dark'] .rank-stat-self strong,
+.hunt-app[data-theme='dark'] .rank-stat-self span {
+ color: var(--yellow);
+}
 .hunt-app[data-theme='dark'] .rank-footnote {
  color: #9eb4ca;
 }
@@ -2854,80 +3001,90 @@ html[data-theme='dark'] body {
  color: var(--cream);
 }
 .hunt-app[data-theme='dark'] .podium-place-1 {
- background: linear-gradient(180deg, rgba(255, 213, 47, 0.22), rgba(255, 213, 47, 0.05));
- border-color: rgba(255, 213, 47, 0.72);
+ background: linear-gradient(175deg, rgba(255, 213, 47, 0.2), rgba(255, 213, 47, 0.04));
+ border-color: rgba(255, 213, 47, 0.65);
  border-top-color: var(--yellow);
 }
 .hunt-app[data-theme='dark'] .podium-place-2 {
- background: linear-gradient(180deg, rgba(125, 208, 224, 0.16), rgba(255, 255, 255, 0.03));
- border-color: rgba(125, 208, 224, 0.45);
+ background: linear-gradient(175deg, rgba(125, 208, 224, 0.15), rgba(255, 255, 255, 0.03));
+ border-color: rgba(125, 208, 224, 0.42);
  border-top-color: #7dd0e0;
 }
 .hunt-app[data-theme='dark'] .podium-place-3 {
- background: linear-gradient(180deg, rgba(207, 90, 131, 0.2), rgba(255, 255, 255, 0.03));
- border-color: rgba(207, 90, 131, 0.5);
+ background: linear-gradient(175deg, rgba(207, 90, 131, 0.19), rgba(255, 255, 255, 0.03));
+ border-color: rgba(207, 90, 131, 0.48);
  border-top-color: var(--pink);
 }
-.hunt-app[data-theme='dark'] .podium-name {
+.hunt-app[data-theme='dark'] .podium-medal {
+ background: rgba(255, 255, 255, 0.1);
+ border-color: rgba(255, 247, 228, 0.26);
  color: var(--cream);
 }
-.hunt-app[data-theme='dark'] .podium-meta {
- color: #b7c9db;
+.hunt-app[data-theme='dark'] .podium-place-1 .podium-medal {
+ background: var(--yellow);
+ border-color: var(--yellow);
+ color: var(--ink);
+}
+.hunt-app[data-theme='dark'] .podium-name,
+.hunt-app[data-theme='dark'] .podium-count {
+ color: var(--cream);
+}
+.hunt-app[data-theme='dark'] .podium-bar {
+ background: rgba(255, 255, 255, 0.12);
+}
+.hunt-app[data-theme='dark'] .podium-place-1 .podium-bar span {
+ background: var(--yellow);
+}
+.hunt-app[data-theme='dark'] .podium-place-2 .podium-bar span {
+ background: #7dd0e0;
+}
+.hunt-app[data-theme='dark'] .podium-place-3 .podium-bar span {
+ background: #f28db2;
+}
+.hunt-app[data-theme='dark'] .podium-status {
+ color: #a7bdd3;
+}
+.hunt-app[data-theme='dark'] .podium-status.is-finished {
+ color: #8af2bc;
 }
 .hunt-app[data-theme='dark'] .rank-card {
  background: #0f2338;
- border-color: rgba(255, 247, 228, 0.2);
+ border-color: rgba(255, 247, 228, 0.18);
  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
  color: var(--cream);
 }
-.hunt-app[data-theme='dark'] .rank-table th {
+.hunt-app[data-theme='dark'] .rank-list-head {
  background: #071320;
  color: #9fb5cd;
  border-bottom: 1px solid rgba(255, 247, 228, 0.12);
 }
-.hunt-app[data-theme='dark'] .rank-table td {
+.hunt-app[data-theme='dark'] .rank-row-item {
  border-bottom-color: rgba(255, 247, 228, 0.1);
  color: var(--cream);
 }
-.hunt-app[data-theme='dark'] .rank-podium.rank-place-1 {
- background: rgba(255, 213, 47, 0.11);
+.hunt-app[data-theme='dark'] .rank-row-item:hover {
+ background: rgba(255, 255, 255, 0.035);
 }
 .hunt-app[data-theme='dark'] .hunt-rank-badge {
- border-color: rgba(255, 247, 228, 0.28);
+ border-color: rgba(255, 247, 228, 0.24);
  color: var(--cream);
  background: rgba(255, 255, 255, 0.06);
 }
-.hunt-app[data-theme='dark'] .hunt-rank-badge.rank-first {
- background: var(--yellow);
- color: var(--ink);
- border-color: var(--ink);
-}
-.hunt-app[data-theme='dark'] .rank-podium.rank-place-2 .hunt-rank-badge {
- background: #c6dce9;
- color: var(--ink);
-}
-.hunt-app[data-theme='dark'] .rank-podium.rank-place-3 .hunt-rank-badge {
- background: #eacbd1;
- color: #542235;
-}
 .hunt-app[data-theme='dark'] .rank-row-self {
- background: rgba(20, 111, 169, 0.28) !important;
+ background: rgba(255, 213, 47, 0.12) !important;
  box-shadow: inset 4px 0 0 var(--yellow);
 }
 .hunt-app[data-theme='dark'] .rank-you-pill {
  background: var(--yellow);
  color: var(--ink);
 }
-.hunt-app[data-theme='dark'] .pip-on {
- color: var(--yellow);
+.hunt-app[data-theme='dark'] .rank-mini-bar {
+ background: rgba(255, 255, 255, 0.12);
 }
-.hunt-app[data-theme='dark'] .pip-on:nth-child(odd) {
- color: #f28db2;
+.hunt-app[data-theme='dark'] .rank-mini-bar span {
+ background: #7dd0e0;
 }
-.hunt-app[data-theme='dark'] .pip-off {
- color: rgba(255, 255, 255, 0.18);
-}
-.hunt-app[data-theme='dark'] .rank-pip-cell small {
+.hunt-app[data-theme='dark'] .rank-progress-cell small {
  color: #9eb4ca;
 }
 .hunt-app[data-theme='dark'] .rank-finish-pill {
@@ -2938,7 +3095,12 @@ html[data-theme='dark'] body {
 .hunt-app[data-theme='dark'] .rank-play-pill {
  background: rgba(255, 247, 228, 0.08);
  color: #c7d8e8;
+ border-color: rgba(255, 247, 228, 0.18);
+}
+.hunt-app[data-theme='dark'] .rank-podium-note {
  border-color: rgba(255, 247, 228, 0.2);
+ background: rgba(255, 255, 255, 0.03);
+ color: #9eb4ca;
 }
 .hunt-app[data-theme='dark'] .hunt-rank-empty p {
  color: #9eb4ca;
@@ -2949,9 +3111,6 @@ html[data-theme='dark'] body {
 }
 .hunt-app[data-theme='dark'] .rank-pagination button {
  color: var(--yellow);
-}
-.hunt-app[data-theme='dark'] .rank-scatter.scatter-four {
- color: #8fb6d9;
 }
 
 /* Dark mode: Game Dashboard, Checkpoints, Puzzles & Victory Screen */
