@@ -1,8 +1,8 @@
 'use client';
 import { useCallback,useEffect,useState } from 'react';
-import { Maximize,Minimize,ArrowLeft,Trophy,RefreshCw,Crown } from 'lucide-react';
+import { Maximize,Minimize,ArrowLeft,Trophy,RefreshCw,Crown,Moon,Sun } from 'lucide-react';
 import { HuntMark,CourtArtwork,JokerArtwork,PlayingCardArtwork } from './HuntArtwork';
-import { JokerLoader,suits } from './HuntIntro';
+import { JokerLoader,suits,type HuntTheme } from './HuntIntro';
 
 type Row={rank:number;name:string;stages:number;total:number;finished:boolean;elapsedSeconds:number|null};
 const time=(seconds:number)=>{const s=Math.max(0,Math.floor(seconds));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');};
@@ -16,6 +16,21 @@ function ScreenPips({stages,total}:{stages:number;total:number}){
 
 export default function LiveLeaderboard(){
  const [rows,setRows]=useState<Row[]>([]),[ready,setReady]=useState(false),[locked,setLocked]=useState(false),[error,setError]=useState(''),[updated,setUpdated]=useState(''),[paused,setPaused]=useState(false),[page,setPage]=useState(0),[size]=useState(10),[full,setFull]=useState(false);
+ const [theme,setThemeState]=useState<HuntTheme>('dark');
+ useEffect(()=>{
+  try{
+   const saved=localStorage.getItem('jh-theme');
+   if(saved==='light'||saved==='dark')setThemeState(saved);
+  }catch{}
+ },[]);
+ useEffect(()=>{
+  document.documentElement.dataset.theme=theme;
+ },[theme]);
+ const toggleTheme=()=>{
+  const next:HuntTheme=theme==='dark'?'light':'dark';
+  setThemeState(next);
+  try{localStorage.setItem('jh-theme',next);}catch{}
+ };
  const load=useCallback(async(signal?:AbortSignal)=>{
   try{const r=await fetch('/api/admin/leaderboard',{cache:'no-store',signal});
    if(r.status===401||r.status===403){setRows([]);setLocked(true);setReady(false);return;}
@@ -24,21 +39,22 @@ export default function LiveLeaderboard(){
   }catch(e){if((e as Error).name!=='AbortError')setError('Live connection interrupted — retrying.');}
  },[]);
  useEffect(()=>{const c=new AbortController();void load(c.signal);const i=setInterval(()=>void load(c.signal),5000);return()=>{c.abort();clearInterval(i);};},[load]);
- useEffect(()=>{const changed=()=>setFull(!!document.fullscreenElement);document.addEventListener('fullscreenchange',changed);return()=>{document.removeEventListener('fullscreenchange',changed);};},[]);
+ useEffect(()=>{const changed=()=>setFull(!!document.fullscreenElement);document.addEventListener('fullscreenchange',changed);return()=>document.removeEventListener('fullscreenchange',changed);},[]);
  const pages=Math.max(1,Math.ceil(rows.length/size)),current=Math.min(page,pages-1);
  useEffect(()=>{setPage(0);const t=setInterval(()=>setPage(p=>(p+1)%pages),12000);return()=>clearInterval(t);},[pages]);
  async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{setError('Fullscreen unavailable here. Open this page in a browser tab or use its fullscreen menu.');}}
- if(locked)return <div className="screen-gate"><HuntMark size={60}/><h1>Organizer sign-in required</h1><p>Sign in again to open the live display.</p><a className="btn btn-yellow" href="/admin">Organizer login</a></div>;
+ if(locked)return <div className="screen-gate" data-theme={theme}><HuntMark size={60}/><h1>Organizer sign-in required</h1><p>Sign in again to open the live display.</p><a className="btn btn-yellow" href="/admin">Organizer login</a></div>;
  const pageRows=rows.slice(current*size,(current+1)*size);
  const showPodium=current===0&&pageRows.length>0;
  const podiumOrder=showPodium?[pageRows[1],pageRows[0],pageRows[2]].filter((r):r is Row=>!!r):[];
  const listRows=showPodium?pageRows.slice(3):pageRows;
  const finishedCount=rows.filter(r=>r.finished).length;
- return <div className="live-screen live-screen-broadcast">
+ return <div className="live-screen live-screen-broadcast" data-theme={theme}>
   <header className="screen-header">
    <div className="screen-brand"><HuntMark size={44}/><span>THE JOKER&apos;S <b>HUNT</b></span></div>
    <div className="screen-controls">
     <a href="/admin" aria-label="Back to organizer dashboard"><ArrowLeft size={18}/><span>Control room</span></a>
+    <button onClick={toggleTheme} aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}<span>{theme==='dark'?'Light':'Dark'}</span></button>
     <button onClick={()=>void load()} aria-label="Refresh standings"><RefreshCw size={18}/></button>
     <button onClick={()=>void fullscreen()}>{full?<Minimize size={18}/>:<Maximize size={18}/>}<span>{full?'Exit fullscreen':'Fullscreen'}</span></button>
    </div>

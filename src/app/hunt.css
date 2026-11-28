@@ -3326,7 +3326,427 @@ html[data-theme='dark'] .settings-toggle.is-on {
  border-color: var(--ink);
 }
 
+/* ==========================================================================
+   Admin Theme Toggle, Organizer Dark Mode (/admin) & Venue Light Mode (/admin/screen)
+   ========================================================================== */
+.admin-login-bar {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ margin-bottom: 12px;
+ position: relative;
+ z-index: 2;
+}
+.admin-theme-btn {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ min-height: 40px;
+ padding: 7px 12px;
+ border-radius: 6px;
+ border: 1.5px solid rgba(255, 247, 228, 0.36) !important;
+ background: rgba(255, 247, 228, 0.1) !important;
+ color: var(--cream) !important;
+ font: 800 12px/1 var(--body);
+ letter-spacing: .04em;
+ cursor: pointer;
+ transition: background-color 180ms ease, border-color 180ms ease, transform 160ms var(--enter-ease);
+}
+.admin-theme-btn:hover {
+ background: rgba(255, 247, 228, 0.18) !important;
+ border-color: rgba(255, 247, 228, 0.6) !important;
+}
+.admin-theme-btn:active {
+ transform: scale(.96);
+}
 
+/* Admin Login Screen — Dark Mode */
+.admin-login-screen[data-theme='dark'] {
+ background-color: #091827;
+ background-image:
+  radial-gradient(ellipse 60% 52% at 78% 20%, rgba(207, 90, 131, 0.2), transparent 58%),
+  radial-gradient(ellipse 52% 48% at 18% 82%, rgba(255, 213, 47, 0.11), transparent 58%),
+  linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+ background-size: auto, auto, 44px 44px, 44px 44px;
+ color: var(--cream);
+}
+.admin-login-screen[data-theme='dark'] .admin-login-art {
+ background: transparent;
+}
+.admin-login-screen[data-theme='dark'] .admin-form-card {
+ background: #10243a;
+ color: var(--cream);
+ border-color: rgba(255, 213, 47, 0.6);
+ box-shadow: 6px 6px 0 rgba(255, 213, 47, 0.85);
+}
+.admin-login-screen[data-theme='dark'] .admin-form-card .hunt-label {
+ color: var(--yellow);
+}
+.admin-login-screen[data-theme='dark'] .admin-form-card > p:not(.hunt-error) {
+ color: #9eb4ca;
+}
+.admin-login-screen[data-theme='dark'] .hunt-form input {
+ background: #081523;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.26);
+}
+.admin-login-screen[data-theme='dark'] .hunt-form input::placeholder {
+ color: #7e96ad;
+}
+.admin-login-screen[data-theme='dark'] .hunt-form input:focus {
+ border-color: var(--yellow);
+}
 
+/* Admin Control Room — Dark Mode */
+.admin-shell[data-theme='dark'] {
+ background-color: #091827;
+ background-image:
+  radial-gradient(ellipse 52% 38% at 88% 8%, rgba(207, 90, 131, 0.16), transparent 56%),
+  linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+ background-size: auto, 44px 44px, 44px 44px;
+ color: var(--cream);
+}
+.admin-shell[data-theme='dark'] .admin-header {
+ background: #06111c;
+ border-bottom-color: rgba(255, 247, 228, 0.14);
+}
+.admin-shell[data-theme='dark'] .admin-top .dark-kicker,
+.admin-shell[data-theme='dark'] .eyebrow.dark-kicker {
+ color: var(--yellow);
+}
+.admin-shell[data-theme='dark'] .admin-top h1 {
+ color: var(--cream);
+}
+.admin-shell[data-theme='dark'] .admin-top h1 em {
+ color: #f28db2;
+}
+.admin-shell[data-theme='dark'] .admin-top p,
+.admin-shell[data-theme='dark'] .admin-metrics :is(span, small),
+.admin-shell[data-theme='dark'] .admin-section-heading p,
+.admin-shell[data-theme='dark'] .stage-admin-info span,
+.admin-shell[data-theme='dark'] .team-admin-card small,
+.admin-shell[data-theme='dark'] .staff-panel > p,
+.admin-shell[data-theme='dark'] .staff-panel > small,
+.admin-shell[data-theme='dark'] .print-settings p,
+.admin-shell[data-theme='dark'] .captain-contact span {
+ color: #9eb4ca;
+}
+.admin-shell[data-theme='dark'] .admin-metrics .metric-card {
+ background: #10243a;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.18);
+ box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+}
+.admin-shell[data-theme='dark'] .admin-metrics .metric-blue { border-top-color: #5ab4f2; }
+.admin-shell[data-theme='dark'] .admin-metrics .metric-yellow { border-top-color: var(--yellow); }
+.admin-shell[data-theme='dark'] .admin-metrics .metric-pink { border-top-color: #f28db2; }
+.admin-shell[data-theme='dark'] .admin-metrics .metric-live { border-top-color: #5ee6a0; }
+.admin-shell[data-theme='dark'] .admin-metrics .metric-live .status-text { color: #8af2bc; }
+.admin-shell[data-theme='dark'] .admin-metrics .metric-paused { border-top-color: #ff7d6e; }
+.admin-shell[data-theme='dark'] .admin-metrics .metric-paused .status-text { color: #ff9a8e; }
 
+.admin-shell[data-theme='dark'] .admin-tabs {
+ background: #071320;
+ border: 1.5px solid rgba(255, 247, 228, 0.16);
+ border-bottom: 1px solid rgba(255, 247, 228, 0.12);
+ color: #9eb4ca;
+}
+.admin-shell[data-theme='dark'] .admin-tabs button.selected {
+ background: #10243a;
+ color: var(--yellow);
+}
+.admin-shell[data-theme='dark'] .admin-body {
+ background: #10243a;
+ color: var(--cream);
+ border: 1.5px solid rgba(255, 247, 228, 0.16);
+ border-top: 0;
+ box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+}
+.admin-shell[data-theme='dark'] .admin-notice {
+ background: rgba(94, 230, 160, 0.14);
+ border-left-color: #5ee6a0;
+ color: #d8f8e8;
+}
+.admin-shell[data-theme='dark'] .admin-notice button {
+ color: #d8f8e8;
+}
+.admin-shell[data-theme='dark'] .admin-warning {
+ background: rgba(255, 213, 47, 0.12);
+ border-left-color: var(--yellow);
+ color: #f6e7b4;
+}
+.admin-shell[data-theme='dark'] .stage-admin-row {
+ border-bottom-color: rgba(255, 247, 228, 0.12);
+}
+.admin-shell[data-theme='dark'] .stage-admin-row:hover {
+ background: rgba(255, 255, 255, 0.04);
+}
+.admin-shell[data-theme='dark'] .stage-admin-suit {
+ color: #f28db2;
+}
+.admin-shell[data-theme='dark'] .pill-qr {
+ background: rgba(90, 180, 242, 0.16);
+ color: #8fd0ff;
+}
+.admin-shell[data-theme='dark'] .pill-staff {
+ background: rgba(255, 213, 47, 0.2);
+ color: var(--yellow);
+}
+.admin-shell[data-theme='dark'] .pill-live {
+ background: rgba(94, 230, 160, 0.16);
+ color: #8af2bc;
+}
+.admin-shell[data-theme='dark'] .pill-off {
+ background: rgba(255, 255, 255, 0.1);
+ color: #9eb4ca;
+}
+.admin-shell[data-theme='dark'] .admin-row-controls button {
+ background: #081523;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.24);
+}
+.admin-shell[data-theme='dark'] .admin-row-controls button:hover:not(:disabled) {
+ border-color: var(--yellow);
+ color: var(--yellow);
+}
 
+/* Admin Teams & Recovery — Dark Mode */
+.admin-shell[data-theme='dark'] :is(input:not([type='checkbox']), select, textarea) {
+ background: #081523;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.24);
+}
+.admin-shell[data-theme='dark'] :is(input:not([type='checkbox']), select, textarea)::placeholder {
+ color: #7e96ad;
+}
+.admin-shell[data-theme='dark'] :is(input:not([type='checkbox']), select, textarea):focus {
+ border-color: var(--yellow);
+}
+.admin-shell[data-theme='dark'] label {
+ color: #c7d8e8;
+}
+.admin-shell[data-theme='dark'] .team-admin-card {
+ background: #0c1d30;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.16);
+}
+.admin-shell[data-theme='dark'] .team-admin-card:hover {
+ border-color: rgba(255, 213, 47, 0.55);
+ box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+.admin-shell[data-theme='dark'] .team-admin-card.selected {
+ background: rgba(20, 111, 169, 0.26);
+ border-color: var(--yellow);
+}
+.admin-shell[data-theme='dark'] .team-admin-card span {
+ background: var(--yellow);
+ color: var(--ink);
+}
+.admin-shell[data-theme='dark'] .captain-contact {
+ background: #081523;
+ border-color: rgba(255, 247, 228, 0.14);
+}
+.admin-shell[data-theme='dark'] .captain-contact a {
+ color: var(--yellow);
+}
+.admin-shell[data-theme='dark'] .staff-panel {
+ background: #0b1c2e;
+ border-color: rgba(90, 180, 242, 0.35);
+ color: var(--cream);
+}
+.admin-shell[data-theme='dark'] .staff-reason-choices {
+ color: #9eb4ca;
+}
+.admin-shell[data-theme='dark'] .staff-reason-choices button {
+ background: #10243a;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.24);
+}
+.admin-shell[data-theme='dark'] .staff-reason-choices button:hover {
+ border-color: var(--yellow);
+ color: var(--yellow);
+}
+.admin-shell[data-theme='dark'] .staff-readiness {
+ color: #b7c9db;
+}
+.admin-shell[data-theme='dark'] .btn-outline {
+ background: transparent;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.45);
+}
+.admin-shell[data-theme='dark'] .btn-outline:hover:not(:disabled) {
+ border-color: var(--yellow);
+ color: var(--yellow);
+}
+.admin-shell[data-theme='dark'] .plain-action {
+ color: var(--yellow);
+}
+.admin-shell[data-theme='dark'] .recovery-code {
+ background: #081523;
+ border-color: rgba(255, 213, 47, 0.55);
+ color: var(--cream);
+}
+.admin-shell[data-theme='dark'] .recovery-code b {
+ color: var(--yellow);
+}
+.admin-shell[data-theme='dark'] .backup-code {
+ color: var(--yellow);
+}
+
+/* Admin Edit Stage Modal & Delete Dialog — Dark Mode */
+.admin-shell[data-theme='dark'] .admin-edit-modal {
+ background: #10243a;
+ color: var(--cream);
+ border-color: rgba(255, 213, 47, 0.6);
+ box-shadow: 7px 7px 0 var(--yellow);
+}
+.admin-shell[data-theme='dark'] .admin-edit-modal .icon-btn {
+ background: #081523;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.3);
+}
+.admin-shell[data-theme='dark'] .edit-form small {
+ color: #9eb4ca;
+}
+.admin-shell[data-theme='dark'] .admin-checks label {
+ color: var(--cream);
+}
+html[data-theme='dark'] .delete-team-dialog .hunt-form input {
+ background: #081523;
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.28);
+}
+html[data-theme='dark'] .delete-team-dialog .btn-outline {
+ color: var(--cream);
+ border-color: rgba(255, 247, 228, 0.45);
+}
+html[data-theme='dark'] .delete-team-dialog p:not(.hunt-label):not(.hunt-error) {
+ color: #b7c9db;
+}
+
+/* Keep printed checkpoint posters crisp black-on-white even in Dark Mode */
+.admin-shell[data-theme='dark'] .poster,
+.admin-shell[data-theme='dark'] .checkpoint-poster {
+ background: #ffffff;
+ color: var(--ink);
+}
+@media print {
+ .admin-shell[data-theme='dark'] {
+  background: white !important;
+  color: var(--ink) !important;
+ }
+}
+
+/* ==========================================================================
+   Venue Broadcast Leaderboard (/admin/screen) — Optional Light Mode
+   ========================================================================== */
+.screen-gate[data-theme='light'] {
+ background: var(--cream);
+ color: var(--ink);
+}
+.live-screen-broadcast[data-theme='light'] {
+ background-color: var(--cream);
+ color: var(--ink);
+ background-image:
+  radial-gradient(ellipse 55% 42% at 88% 6%, rgba(207, 90, 131, 0.14), transparent 58%),
+  radial-gradient(ellipse 50% 45% at 12% 18%, rgba(255, 213, 47, 0.2), transparent 55%),
+  linear-gradient(rgba(19, 29, 42, 0.05) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(19, 29, 42, 0.05) 1px, transparent 1px);
+}
+.live-screen-broadcast[data-theme='light'] .screen-brand b {
+ color: var(--blue);
+}
+.live-screen-broadcast[data-theme='light'] .screen-controls a,
+.live-screen-broadcast[data-theme='light'] .screen-controls button {
+ background: var(--card);
+ border-color: rgba(19, 29, 42, 0.25);
+ color: var(--ink);
+}
+.live-screen-broadcast[data-theme='light'] .screen-controls a:hover,
+.live-screen-broadcast[data-theme='light'] .screen-controls button:hover {
+ background: var(--yellow);
+ border-color: var(--ink);
+}
+.live-screen-broadcast[data-theme='light'] .screen-live {
+ color: #196b45;
+}
+.live-screen-broadcast[data-theme='light'] .screen-live i {
+ background: #1e9a62;
+}
+.live-screen-broadcast[data-theme='light'] .screen-title h1 em {
+ color: var(--blue);
+}
+.live-screen-broadcast[data-theme='light'] .screen-stat b {
+ color: var(--ink);
+}
+.live-screen-broadcast[data-theme='light'] .screen-stat span,
+.live-screen-broadcast[data-theme='light'] .screen-top-label,
+.live-screen-broadcast[data-theme='light'] .screen-table-heading,
+.live-screen-broadcast[data-theme='light'] .screen-footer {
+ color: var(--muted);
+}
+.live-screen-broadcast[data-theme='light'] .screen-podium-card {
+ background: var(--card);
+ border: 2px solid var(--ink);
+ box-shadow: 4px 4px 0 var(--ink);
+}
+.live-screen-broadcast[data-theme='light'] .screen-podium-rank-1 {
+ background: linear-gradient(155deg, #fff6cc, #fffdf5);
+ border-color: var(--ink);
+}
+.live-screen-broadcast[data-theme='light'] .screen-podium-rank-2 {
+ background: linear-gradient(155deg, #e9f2f8, #fffdf8);
+}
+.live-screen-broadcast[data-theme='light'] .screen-podium-rank-3 {
+ background: linear-gradient(155deg, #f9e6ec, #fffdf8);
+}
+.live-screen-broadcast[data-theme='light'] .screen-podium-badge {
+ background: var(--cream);
+ color: var(--ink);
+ border: 1.5px solid var(--ink);
+}
+.live-screen-broadcast[data-theme='light'] .screen-podium-rank-1 .screen-podium-badge {
+ background: var(--yellow);
+}
+.live-screen-broadcast[data-theme='light'] .screen-podium-name {
+ color: var(--ink);
+}
+.live-screen-broadcast[data-theme='light'] .screen-podium-bar,
+.live-screen-broadcast[data-theme='light'] .screen-track {
+ background: rgba(19, 29, 42, 0.12);
+}
+.live-screen-broadcast[data-theme='light'] .screen-podium-count,
+.live-screen-broadcast[data-theme='light'] .screen-rank,
+.live-screen-broadcast[data-theme='light'] .screen-time {
+ color: var(--muted);
+}
+.live-screen-broadcast[data-theme='light'] .screen-pip-on {
+ color: var(--blue);
+}
+.live-screen-broadcast[data-theme='light'] .screen-pip-off {
+ color: rgba(19, 29, 42, 0.16);
+}
+.live-screen-broadcast[data-theme='light'] .screen-row {
+ background: var(--card);
+ border: 1.5px solid rgba(19, 29, 42, 0.18);
+ color: var(--ink);
+}
+.live-screen-broadcast[data-theme='light'] .screen-status-pill.is-finished {
+ background: rgba(33, 132, 86, 0.12);
+ color: #196b45;
+ border-color: rgba(33, 132, 86, 0.3);
+}
+.live-screen-broadcast[data-theme='light'] .screen-status-pill.is-playing {
+ background: rgba(19, 29, 42, 0.06);
+ color: var(--ink);
+ border-color: rgba(19, 29, 42, 0.16);
+}
+.live-screen-broadcast[data-theme='light'] .screen-more-note {
+ background: rgba(255, 250, 240, 0.7);
+ border-color: rgba(19, 29, 42, 0.22);
+ color: var(--muted);
+}

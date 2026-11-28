@@ -3,14 +3,14 @@
 import { useState,useEffect,useCallback } from 'react';
 import {
  ArrowLeft,ArrowRight,ChevronDown,ChevronUp,Copy,Download,Edit3,
- Lock,LogOut,Pause,Play,Plus,Printer,RefreshCw,Save,ShieldCheck,
- Sparkles,Trash2,Users,X,Check,Trophy,RotateCw
+ Lock,LogOut,Moon,Pause,Play,Plus,Printer,RefreshCw,Save,ShieldCheck,
+ Sparkles,Sun,Trash2,Users,X,Check,Trophy,RotateCw
 } from 'lucide-react';
 import CheckpointPoster from '@/components/CheckpointPoster';
 import DeleteTeamDialog from '@/components/DeleteTeamDialog';
 import OrganizerFields from '@/components/OrganizerFields';
 import { HuntMark } from '@/components/HuntArtwork';
-import { JokerLoader } from '@/components/HuntIntro';
+import { JokerLoader, type HuntTheme } from '@/components/HuntIntro';
 
 type Stage={
  id:string;position:number;title:string;suit:'♠'|'♥'|'♦'|'♣'|'★';
@@ -44,6 +44,21 @@ export default function AdminPage(){
  [qrStage,setQrStage]=useState(''),[copies,setCopies]=useState(3),
  [qrData,setQrData]=useState(''),[printing,setPrinting]=useState(false);
  const [search,setSearch]=useState(''),[helpPhone,setHelpPhone]=useState(''),[deleteTeam,setDeleteTeam]=useState<Team|null>(null),[recoveryCode,setRecoveryCode]=useState('');
+ const [theme,setThemeState]=useState<HuntTheme>('dark');
+ useEffect(()=>{
+  try{
+   const saved=localStorage.getItem('jh-theme');
+   if(saved==='light'||saved==='dark')setThemeState(saved);
+  }catch{}
+ },[]);
+ useEffect(()=>{
+  document.documentElement.dataset.theme=theme;
+ },[theme]);
+ const toggleTheme=()=>{
+  const next:HuntTheme=theme==='dark'?'light':'dark';
+  setThemeState(next);
+  try{localStorage.setItem('jh-theme',next);}catch{}
+ };
  const refresh=useCallback(async()=>{
   try{
    const [ss,ts]=await Promise.all([req('/api/admin/stages'),req('/api/admin/teams')]);
@@ -136,8 +151,14 @@ export default function AdminPage(){
  }
  const chosen=stages.find(s=>s.id===qrStage);
  if(loading)return <JokerLoader label="SHUFFLING THE DECK…"/>;
- if(!authorized)return <div className="admin-login-screen">
-  <div className="admin-login-art"><a href="/" className="back-home"><ArrowLeft size={17}/> Back to the hunt</a>
+ if(!authorized)return <div className="admin-login-screen" data-theme={theme}>
+  <div className="admin-login-art">
+   <div className="admin-login-bar">
+    <a href="/" className="back-home"><ArrowLeft size={17}/> Back to the hunt</a>
+    <button type="button" className="admin-theme-btn" onClick={toggleTheme} aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'}>
+     {theme==='dark'?<><Sun size={16} aria-hidden/><span>Light</span></>:<><Moon size={16} aria-hidden/><span>Dark</span></>}
+    </button>
+   </div>
    <span className="admin-giant" aria-hidden>♠︎</span><HuntMark/>
    <h1>BEHIND THE<br/>CURTAIN<span>.</span></h1>
    <p>Organizer access only. The Joker trusts you with the deck.</p>
@@ -153,9 +174,14 @@ export default function AdminPage(){
    </div>
   </div>
  </div>;
- return <div className="admin-shell">
+ return <div className="admin-shell" data-theme={theme}>
   <header className="admin-header"><a href="/" className="admin-brand"><HuntMark/><span>JOKER&apos;S <b>HUNT</b></span><small>CONTROL ROOM</small></a>
-   <div className="admin-nav"><a className="screen-open-link" href="/admin/screen" target="_blank" rel="noopener noreferrer"><Trophy size={16}/><span>Live screen</span></a><button onClick={()=>void refresh()} aria-label="Refresh dashboard"><RefreshCw size={17} aria-hidden/><span>Refresh</span></button>
+   <div className="admin-nav">
+    <a className="screen-open-link" href="/admin/screen" target="_blank" rel="noopener noreferrer"><Trophy size={16}/><span>Live screen</span></a>
+    <button type="button" className="admin-theme-btn" onClick={toggleTheme} aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'}>
+     {theme==='dark'?<><Sun size={16} aria-hidden/><span>Light</span></>:<><Moon size={16} aria-hidden/><span>Dark</span></>}
+    </button>
+    <button onClick={()=>void refresh()} aria-label="Refresh dashboard"><RefreshCw size={17} aria-hidden/><span>Refresh</span></button>
     <button onClick={()=>void logout()} aria-label="Log out"><LogOut size={17} aria-hidden/><span>Log out</span></button></div></header>
   <div className="admin-wrap">
    <div className="admin-top"><div><span className="eyebrow dark-kicker">GUVOICES × GERMAN FESTIVAL</span>
