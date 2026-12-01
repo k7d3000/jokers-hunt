@@ -316,11 +316,9 @@ h1,h2,p{margin-top:0}
 }
 .card-flip-inner{
   display:block;position:relative;width:100%;height:100%;
-  transform-style:preserve-3d;
-  transition:transform 620ms var(--flip-ease),filter 260ms ease;
-}
-.joker-flip-card.is-flipping .card-flip-inner{
-  filter:blur(var(--mb-flip-blur));
+  transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  transition:transform 620ms var(--flip-ease);
+  will-change:transform;
 }
 .joker-flip-card[aria-pressed="true"] .card-flip-inner{
   transform:rotateY(180deg);
@@ -337,10 +335,11 @@ h1,h2,p{margin-top:0}
   content:"";position:absolute;inset:6px;border:1px solid currentColor;border-radius:5px;opacity:.55;pointer-events:none;
 }
 .card-face.front{
+  transform:rotateY(0deg) translateZ(1px);
   background:var(--paper);color:var(--dark-rose);
 }
 .card-face.back{
-  transform:rotateY(180deg);
+  transform:rotateY(180deg) translateZ(1px);
   background:repeating-linear-gradient(45deg,#ffffff0f 0 2px,transparent 2px 10px),linear-gradient(155deg,#1d3150,#0e1c33);
   color:var(--gold);
   border-color:#ffce75cc;
@@ -654,7 +653,7 @@ progress::-moz-progress-bar{background:var(--blue)}
 /* Dialogs: Settings & Customize Quiz */
 dialog{
   padding:0;
-  width:min(448px,calc(100% - 28px));
+  width:min(490px,calc(100% - 28px));
   max-height:calc(100dvh - 28px);
   background:var(--white);color:var(--ink);
   border:2px solid var(--line);border-radius:16px;
@@ -742,6 +741,27 @@ dialog::backdrop{background:#0e1c30b5;animation:backdrop-in .25s ease both}
 [data-theme=dark] .preset-chip[aria-pressed="true"]{color:#172437}
 .mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mode-grid .preset-chip{text-align:center;border-radius:8px;padding:8px 6px}
+.cat-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cat-actions{display:flex;gap:6px}
+.cat-action-btn{
+  padding:4px 9px;border:1px solid var(--line);border-radius:6px;
+  background:var(--paper);color:var(--dark-rose);font-size:.76rem;font-weight:800;cursor:pointer;
+  transition:background-color .16s ease,border-color .16s ease,transform .14s ease;
+}
+.cat-action-btn:hover{border-color:var(--dark-rose);transform:translateY(-1px)}
+.cat-grid{display:flex;flex-wrap:wrap;gap:6px;max-height:170px;overflow-y:auto;padding:2px 0}
+.cat-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 10px;border:1.5px solid var(--line);border-radius:99px;
+  background:var(--paper);color:var(--ink);font-size:.8rem;font-weight:750;cursor:pointer;
+  transition:transform .15s var(--ease-out),background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+.cat-chip:hover{border-color:var(--dark-rose);transform:translateY(-1px)}
+.cat-chip[aria-pressed="true"]{background:var(--dark-rose);border-color:var(--dark-rose);color:#fffaf4}
+[data-theme=dark] .cat-chip[aria-pressed="true"]{color:#172437}
+.cat-chip small{opacity:.78;font-size:.72rem;font-weight:800}
+.cat-warn{margin:2px 0 0;font-size:.78rem;font-weight:700;color:#c91834}
+[data-theme=dark] .cat-warn{color:#ff8ea3}
 .custom-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:4px}
 .custom-actions .btn{min-height:46px;padding:9px 12px;font-size:.94rem}
 
@@ -912,6 +932,18 @@ dialog::backdrop{background:#0e1c30b5;animation:backdrop-in .25s ease both}
       </div>
     </section>
 
+    <section class="settings-group custom-block" aria-labelledby="cat-setting-title">
+      <div class="cat-head">
+        <h3 id="cat-setting-title" style="margin:0">Categories</h3>
+        <div class="cat-actions">
+          <button type="button" class="cat-action-btn" id="cat-select-all">Select all</button>
+          <button type="button" class="cat-action-btn" id="cat-clear-all">Clear</button>
+        </div>
+      </div>
+      <div class="cat-grid" id="cat-grid"></div>
+      <p class="cat-warn" id="cat-warn" hidden>Pick at least one category to play!</p>
+    </section>
+
     <div class="custom-actions">
       <button type="button" class="btn secondary" id="custom-save">Save changes</button>
       <button type="button" class="btn" id="custom-save-start">Save &amp; Play ♠</button>
@@ -926,12 +958,12 @@ dialog::backdrop{background:#0e1c30b5;animation:backdrop-in .25s ease both}
 <main id="main">
   <section class="shell hero" id="home" aria-labelledby="home-title">
     <div class="hero-copy">
-      <p class="kicker">General Knowledge &amp; Picture Quiz</p>
+      <p class="kicker">Are You Up For The Challenge?</p>
       <h1 id="home-title" tabindex="-1">Joker <span>Trivia</span></h1>
-      <p>History, science, Oman, famous places, iconic characters, and surprises. Beat the clock before the screen bleeds red.</p>
+      <p>Think fast. Trust your gut. Pick your categories, race the ticking clock, and outsmart the Joker before time runs out!</p>
       <div class="actions">
         <button class="btn" id="start" type="button">Start quiz <span aria-hidden="true">♠</span></button>
-        <button class="btn secondary" id="customize-open" type="button"><span aria-hidden="true">✎</span> Edit timing &amp; Qs</button>
+        <button class="btn secondary" id="customize-open" type="button"><span aria-hidden="true">✎</span> Edit quiz &amp; categories</button>
       </div>
       <div class="meta">
         <span id="meta-count">10 questions</span>
@@ -1047,12 +1079,33 @@ const questionBank = {
     ["Who is this world-famous theoretical physicist?", "Albert Einstein", "Isaac Newton", "Niels Bohr", "Max Planck", "Albert Einstein developed the theory of relativity and won the 1921 Nobel Prize in Physics.", { photo: "einstein", kind: "portrait" }],
     ["Who is this pioneering electrical inventor?", "Nikola Tesla", "Thomas Edison", "Alexander Graham Bell", "Guglielmo Marconi", "Nikola Tesla designed the modern alternating-current (AC) electricity supply system.", { photo: "tesla", kind: "portrait" }]
   ],
-  "Film & TV": [
+  "Movies": [
     ["Who is the princess in the first Shrek movie?", "Fiona", "Jasmine", "Cinderella", "Persephone", "Shrek and Donkey rescue Princess Fiona from a tower guarded by a dragon."],
     ["Which Disney queen sings “Let It Go”?", "Elsa", "Anna", "Ariel", "Moana", "Elsa sings it as she builds her ice palace in Frozen."],
     ["Who is the prince of the Pride Lands at the start of The Lion King?", "Simba", "Timon", "Scar", "Zazu", "Simba is the son of King Mufasa and Queen Sarabi."],
     ["Which actor plays the Joker in The Dark Knight?", "Heath Ledger", "Joaquin Phoenix", "Jack Nicholson", "Jared Leto", "Ledger played the Joker in the 2008 film and won a posthumous Oscar for the performance."],
-    ["Which Star Wars princess helps lead the Rebel Alliance in the original trilogy?", "Leia Organa", "Padmé Amidala", "Rey", "Ahsoka Tano", "Princess Leia sends the stolen Death Star plans with R2-D2 in the first Star Wars film."]
+    ["Which Star Wars princess helps lead the Rebel Alliance in the original trilogy?", "Leia Organa", "Padmé Amidala", "Rey", "Ahsoka Tano", "Princess Leia sends the stolen Death Star plans with R2-D2 in the first Star Wars film."],
+    ["In Toy Story, what is the name of the space ranger action figure?", "Buzz Lightyear", "Woody", "Rex", "Zurg", "Buzz Lightyear famously shouts “To infinity and beyond!”"],
+    ["Which movie features a young wizard attending Hogwarts School?", "Harry Potter", "Percy Jackson", "The Chronicles of Narnia", "The Hobbit", "Harry Potter receives his acceptance letter to Hogwarts at age eleven."],
+    ["In Spider-Man, what is Spider-Man’s real name in the original comics and films?", "Peter Parker", "Bruce Wayne", "Clark Kent", "Tony Stark", "Peter Parker gains spider-like powers after being bitten by a radioactive spider."]
+  ],
+  "Gaming": [
+    ["In Minecraft, which green mob silently sneaks up and explodes?", "Creeper", "Enderman", "Zombie", "Skeleton", "The Creeper hisses right before detonating and became Minecraft’s unofficial mascot."],
+    ["Which classic video game character is a plumber who rescues Princess Peach?", "Mario", "Sonic", "Link", "Kirby", "Nintendo’s Mario debuted in Donkey Kong (1981) before starring in Super Mario Bros."],
+    ["What is the name of the electric yellow mascot of the Pokémon franchise?", "Pikachu", "Eevee", "Charmander", "Jigglypuff", "Pikachu is an Electric-type Pokémon and Ash Ketchum’s signature partner."],
+    ["In Among Us, what are the saboteurs trying to eliminate the crew called?", "Impostors", "Traitors", "Phantoms", "Bandits", "Impostors blend in with Crewmates while sabotaging systems and eliminating players."],
+    ["In The Legend of Zelda, what is the name of the green-clad hero you play as?", "Link", "Zelda", "Ganon", "Navi", "Zelda is the princess of Hyrule, while Link is the playable hero wielding the Master Sword."],
+    ["Which iconic arcade game features a yellow circle eating dots while chased by ghosts?", "Pac-Man", "Space Invaders", "Galaga", "Frogger", "Released by Namco in 1980, Pac-Man dodges Blinky, Pinky, Inky and Clyde."],
+    ["In Fortnite, what vehicle drops players onto the island at the start of a match?", "Battle Bus", "Drop Pod", "Sky Train", "Storm Jet", "Players thank the bus driver before skydiving out of the flying Battle Bus."]
+  ],
+  "Cartoon Characters": [
+    ["Who lives in a pineapple under the sea in Bikini Bottom?", "SpongeBob SquarePants", "Patrick Star", "Squidward Tentacles", "Mr. Krabs", "SpongeBob works as a fry cook at the Krusty Krab and lives with his pet snail Gary."],
+    ["What is the name of the cowardly Great Dane who solves mysteries with Mystery Inc.?", "Scooby-Doo", "Clifford", "Snoopy", "Pluto", "Scooby-Doo and Shaggy are always ready to investigate—especially for a Scooby Snack."],
+    ["Which cartoon cat endlessly tries to catch a clever brown mouse named Jerry?", "Tom", "Garfield", "Sylvester", "Felix", "Tom and Jerry first appeared in 1940 and became one of animation’s most famous rivalries."],
+    ["Which Looney Tunes rabbit is famous for saying “Eh, what’s up, Doc?”", "Bugs Bunny", "Daffy Duck", "Porky Pig", "Tweety", "Bugs Bunny is usually seen calmly munching a carrot while outsmarting Elmer Fudd."],
+    ["In Avatar: The Last Airbender, who is the young Air Nomad destined to master all four elements?", "Aang", "Zuko", "Sokka", "Katara", "Aang was frozen in an iceberg for 100 years before awakening to restore balance."],
+    ["Which cartoon character is a blue robot cat from the 22nd century with a magic pocket?", "Doraemon", "Gumball", "Sonic", "Stitch", "Doraemon travels back in time to help Nobita using futuristic gadgets from his 4D pocket."],
+    ["In Ben 10, what is the name of the alien watch that lets Ben transform?", "Omnitrix", "Ultimatrix Core", "Cyberwatch", "Starband", "The Omnitrix locks onto Ben Tennyson’s wrist and holds the DNA of alien species."]
   ],
   "Royal history": [
     ["Which English king famously had six wives?", "Henry VIII", "Henry III", "Richard III", "Charles I", "Henry VIII’s six wives included Catherine of Aragon, Anne Boleyn and Jane Seymour."],
@@ -1110,12 +1163,14 @@ const questionBank = {
     ["Which sport awards the Stanley Cup?", "Ice hockey", "Basketball", "Baseball", "Rugby", "The Stanley Cup goes to the NHL playoff champion."],
     ["In which country did the ancient Olympic Games begin?", "Greece", "Italy", "Egypt", "Türkiye", "The ancient games were held at Olympia in Greece."]
   ],
-  "Food & culture": [
+  "Food": [
     ["What is the main ingredient in hummus?", "Chickpeas", "Lentils", "White beans", "Peas", "Hummus traditionally blends chickpeas with tahini, lemon and garlic."],
     ["Which country is usually credited with originating modern pizza?", "Italy", "Greece", "France", "Spain", "Modern pizza developed in Naples, Italy."],
     ["What is saffron made from?", "Flower stigmas", "Tree bark", "Ground seeds", "Dried leaves", "Saffron threads are the dried stigmas of the saffron crocus."],
     ["Which grain is traditionally used to make risotto?", "Rice", "Wheat", "Oats", "Millet", "Risotto uses short-grain rice varieties such as Arborio or Carnaroli."],
-    ["What is the name of the traditional Omani dagger?", "Khanjar", "Dallah", "Misbaha", "Mandoos", "The curved khanjar is a traditional Omani dagger and a national symbol."]
+    ["Which traditional Omani festive dish is slow-cooked underground in banana leaves?", "Shuwa", "Kabsa", "Biryani", "Mandi", "Shuwa is marinated meat slow-roasted for up to two days in an underground sand oven."],
+    ["Which bean is used to make chocolate?", "Cacao bean", "Coffee bean", "Vanilla bean", "Soybean", "Chocolate is crafted from roasted and ground seeds of the tropical cacao tree."],
+    ["What is the Japanese dish of vinegared rice paired with fish or vegetables called?", "Sushi", "Ramen", "Tempura", "Udon", "Sushi centers on seasoned vinegared rice (shari) combined with seafood or veggies."]
   ]
 };
 
@@ -1123,6 +1178,24 @@ const suits = ["♠", "♥", "♣", "♦"];
 const letters = ["A", "B", "C", "D"];
 const sections = ["home", "quiz", "results", "about", "contact"];
 const get = (id) => document.getElementById(id);
+
+const allCategoryNames = Object.keys(questionBank);
+const categoryIcons = {
+  "Picture: Places": "🗺️",
+  "Picture: Characters": "🎭",
+  "Movies": "🎬",
+  "Gaming": "🎮",
+  "Cartoon Characters": "📺",
+  "Food": "🍕",
+  "Oman": "🇴🇲",
+  "Sports & games": "⚽",
+  "Science & nature": "🔬",
+  "Around the world": "🌍",
+  "Royal history": "👑",
+  "Mythology": "⚡",
+  "Books & stories": "📚",
+  "Chance & maths": "🎲"
+};
 
 const prefs = {
   dark: false,
@@ -1132,15 +1205,28 @@ const prefs = {
   volume: 35,
   questionTime: 10,
   questionCount: 10,
-  questionMode: "mixed" // "mixed" | "photos" | "text"
+  questionMode: "mixed", // "mixed" | "photos" | "text"
+  selectedCategories: null // null means ALL categories selected
 };
 try {
   Object.assign(prefs, JSON.parse(localStorage.getItem("joker-preferences") || "{}"));
 } catch {}
+if (Array.isArray(prefs.selectedCategories)) {
+  prefs.selectedCategories = prefs.selectedCategories.filter((c) => allCategoryNames.includes(c));
+  if (prefs.selectedCategories.length === 0) prefs.selectedCategories = null;
+} else {
+  prefs.selectedCategories = null;
+}
 
-function getAvailablePool(mode = prefs.questionMode) {
+function getActiveCategorySet(list = prefs.selectedCategories) {
+  return new Set(Array.isArray(list) && list.length > 0 ? list : allCategoryNames);
+}
+
+function getAvailablePool(mode = prefs.questionMode, selectedCats = prefs.selectedCategories) {
+  const catSet = getActiveCategorySet(selectedCats);
   const all = [];
   for (const [category, questions] of Object.entries(questionBank)) {
+    if (!catSet.has(category)) continue;
     for (const q of questions) {
       const [prompt, correct, wrong1, wrong2, wrong3, explanation, media] = q;
       const hasPhoto = Boolean(media && media.photo && photoAssets[media.photo]);
@@ -1192,8 +1278,10 @@ function shuffle(items) {
 }
 
 function deal() {
-  const pool = getAvailablePool(prefs.questionMode);
-  const targetCount = Math.max(3, Math.min(prefs.questionCount, pool.length));
+  let pool = getAvailablePool(prefs.questionMode, prefs.selectedCategories);
+  if (pool.length === 0) pool = getAvailablePool("mixed", prefs.selectedCategories);
+  if (pool.length === 0) pool = getAvailablePool("mixed", null);
+  const targetCount = Math.max(1, Math.min(prefs.questionCount, pool.length));
   roundSize = targetCount;
   questionTimeSec = Math.max(5, Math.min(60, prefs.questionTime));
 
@@ -1267,13 +1355,15 @@ function renderRoute(moveFocus = false) {
 }
 
 function updateMetaDisplay() {
-  const pool = getAvailablePool(prefs.questionMode);
-  const effectiveCount = Math.max(3, Math.min(prefs.questionCount, pool.length));
-  const modeText = prefs.questionMode === "photos" ? "Photos only" : prefs.questionMode === "text" ? "Text only" : "Includes photos";
+  const pool = getAvailablePool(prefs.questionMode, prefs.selectedCategories);
+  const effectiveCount = Math.max(1, Math.min(prefs.questionCount, pool.length));
+  const activeCount = getActiveCategorySet(prefs.selectedCategories).size;
+  const catLabel = activeCount === allCategoryNames.length ? "All categories" : activeCount + (activeCount === 1 ? " category" : " categories");
+  const modeText = prefs.questionMode === "photos" ? "Photos only" : prefs.questionMode === "text" ? "Text only" : catLabel;
   get("meta-count").textContent = effectiveCount + " questions";
   get("meta-time").textContent = prefs.questionTime + " seconds per question";
   get("meta-mode").textContent = modeText;
-  get("settings-quiz-summary").textContent = effectiveCount + " Qs · " + prefs.questionTime + "s each · " + (prefs.questionMode === "photos" ? "Photos" : prefs.questionMode === "text" ? "Text" : "Mixed");
+  get("settings-quiz-summary").textContent = effectiveCount + " Qs · " + prefs.questionTime + "s each · " + catLabel;
   get("about-count-li").textContent = "Each round deals " + effectiveCount + " questions (" + modeText.toLowerCase() + "), customizable anytime from the home screen.";
   get("about-time-li").textContent = "You have " + prefs.questionTime + " seconds to pick one answer before time runs out. Each correct answer earns one point.";
   showBest();
@@ -1555,8 +1645,6 @@ const flipHint = get("flip-hint");
 heroCard.addEventListener("click", () => {
   const nextState = heroCard.getAttribute("aria-pressed") !== "true";
   heroCard.setAttribute("aria-pressed", String(nextState));
-  heroCard.classList.add("is-flipping");
-  setTimeout(() => heroCard.classList.remove("is-flipping"), 340);
   flipHint.textContent = nextState ? "Flip back ↻" : "Tap card ↻";
   initAudio();
   playEffect("flip");
@@ -1704,8 +1792,21 @@ function playEffect(kind = "click") {
     [440, 554.37, 659.25, 880].forEach((n, i) => tone(n, 0.22, 0.075, "triangle", audio.destination, i * 0.075));
     return;
   }
-  const cues = { click: [460], correct: [523.25, 659.25, 783.99, 1046.5], miss: [260, 175] };
-  (cues[kind] || cues.click).forEach((note, index) => tone(note, 0.09, 0.075, "triangle", audio.destination, index * 0.055));
+  if (kind === "miss") {
+    // Crisp, unmistakable wrong-answer descending game-show buzzer
+    tone(250, 0.14, 0.13, "sawtooth", audio.destination, 0, 195);
+    tone(245, 0.14, 0.09, "triangle", audio.destination, 0, 190);
+    tone(185, 0.22, 0.14, "sawtooth", audio.destination, 0.13, 122);
+    tone(180, 0.22, 0.10, "triangle", audio.destination, 0.13, 118);
+    return;
+  }
+  if (kind === "correct") {
+    [523.25, 659.25, 783.99, 1046.5].forEach((note, index) =>
+      tone(note, 0.14, 0.11, "triangle", audio.destination, index * 0.055)
+    );
+    return;
+  }
+  tone(460, 0.07, 0.075, "triangle", audio.destination, 0);
 }
 
 function updateMusicButton() {
@@ -1793,19 +1894,40 @@ const customize = get("customize");
 let draftTime = prefs.questionTime;
 let draftCount = prefs.questionCount;
 let draftMode = prefs.questionMode;
+let draftCats = new Set(getActiveCategorySet(prefs.selectedCategories));
+
+function renderCategoryChips() {
+  const grid = get("cat-grid");
+  grid.replaceChildren(...allCategoryNames.map((name) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cat-chip";
+    btn.dataset.cat = name;
+    btn.setAttribute("aria-pressed", String(draftCats.has(name)));
+    const icon = categoryIcons[name] || "✦";
+    const count = questionBank[name].length;
+    btn.innerHTML = `<span aria-hidden="true">${icon}</span> ${name} <small>(${count})</small>`;
+    return btn;
+  }));
+}
 
 function syncCustomizeUI() {
-  const maxForMode = getAvailablePool(draftMode).length;
-  draftCount = Math.max(3, Math.min(draftCount, maxForMode));
+  const draftCatArr = [...draftCats];
+  const maxForMode = draftCatArr.length === 0 ? 0 : getAvailablePool(draftMode, draftCatArr).length;
+  const noQuestions = maxForMode === 0;
+  const minQ = Math.min(3, Math.max(1, maxForMode));
+  if (!noQuestions) {
+    draftCount = Math.max(minQ, Math.min(draftCount, maxForMode));
+  }
   draftTime = Math.max(5, Math.min(60, draftTime));
 
   get("custom-time-val").textContent = draftTime + "s";
   get("time-minus").disabled = draftTime <= 5;
   get("time-plus").disabled = draftTime >= 60;
 
-  get("custom-count-val").textContent = draftCount + " / " + maxForMode;
-  get("count-minus").disabled = draftCount <= 3;
-  get("count-plus").disabled = draftCount >= maxForMode;
+  get("custom-count-val").textContent = noQuestions ? "0" : (draftCount + " / " + maxForMode);
+  get("count-minus").disabled = noQuestions || draftCount <= minQ;
+  get("count-plus").disabled = noQuestions || draftCount >= maxForMode;
 
   get("time-presets").querySelectorAll("button").forEach((b) => {
     b.setAttribute("aria-pressed", String(Number(b.dataset.time) === draftTime));
@@ -1813,17 +1935,54 @@ function syncCustomizeUI() {
   get("count-presets").querySelectorAll("button").forEach((b) => {
     const val = Number(b.dataset.count);
     b.disabled = val > maxForMode;
-    b.setAttribute("aria-pressed", String(val === draftCount));
+    b.setAttribute("aria-pressed", String(!noQuestions && val === draftCount));
   });
   get("mode-presets").querySelectorAll("button").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.mode === draftMode));
   });
+  get("cat-grid").querySelectorAll("button[data-cat]").forEach((b) => {
+    b.setAttribute("aria-pressed", String(draftCats.has(b.dataset.cat)));
+  });
+
+  const warn = get("cat-warn");
+  if (draftCats.size === 0) {
+    warn.textContent = "Pick at least one category to play!";
+    warn.hidden = false;
+  } else if (noQuestions) {
+    warn.textContent = "No questions match this mode + selected categories. Try Mixed or pick photo/text categories.";
+    warn.hidden = false;
+  } else {
+    warn.hidden = true;
+  }
+  get("custom-save").disabled = noQuestions;
+  get("custom-save-start").disabled = noQuestions;
 }
+
+get("cat-grid").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-cat]");
+  if (!b) return;
+  const cat = b.dataset.cat;
+  if (draftCats.has(cat)) draftCats.delete(cat);
+  else draftCats.add(cat);
+  syncCustomizeUI();
+});
+
+get("cat-select-all").addEventListener("click", () => {
+  draftCats = new Set(allCategoryNames);
+  syncCustomizeUI();
+});
+
+get("cat-clear-all").addEventListener("click", () => {
+  draftCats = new Set();
+  syncCustomizeUI();
+});
 
 function openCustomize() {
   draftTime = prefs.questionTime;
   draftCount = prefs.questionCount;
   draftMode = prefs.questionMode;
+  draftCats = new Set(getActiveCategorySet(prefs.selectedCategories));
+  renderCategoryChips();
   syncCustomizeUI();
   customize.showModal();
   syncTimer();
@@ -1873,9 +2032,12 @@ get("mode-presets").addEventListener("click", (e) => {
 });
 
 function commitCustomize(andStart) {
+  const chosen = [...draftCats];
+  if (chosen.length === 0 || getAvailablePool(draftMode, chosen).length === 0) return;
   prefs.questionTime = draftTime;
   prefs.questionCount = draftCount;
   prefs.questionMode = draftMode;
+  prefs.selectedCategories = chosen.length === allCategoryNames.length ? null : chosen;
   savePrefs();
   customize.close();
   if (andStart) startRound();
