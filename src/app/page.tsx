@@ -2,7 +2,7 @@
 
 import { useState,useEffect,useCallback,useMemo,useRef } from 'react';
 import {
- ArrowRight,ArrowUpRight,Check,CheckCircle2,ChevronLeft,ChevronRight,Clock3,Copy,Crown,Download,Eye,Flag,
+ ArrowRight,ArrowUpRight,Check,CheckCircle2,ChevronLeft,ChevronRight,Clock3,Copy,Crown,Download,Eye,
  HelpCircle,LockKeyhole,LogOut,Minus,Plus,RefreshCw,ScanLine,ShieldCheck,Sparkles,Trophy,X
 } from 'lucide-react';
 import { captainPhoneSchema } from '@/lib/team-input';
@@ -13,7 +13,7 @@ import { JokerArtwork, CollectionCard, LeaderboardArtwork, PlayingCardArtwork } 
 import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerLoader,JokerOrbit,suits,type HuntOverlay,type HuntTheme,type HuntView } from '@/components/HuntIntro';
 
 type Stage={
- id:string;position:number;title:string;suit:string;clue:string;locationLabel:string;
+ id:string;position:number;title:string;suit:string;clue:string;
  staffOnly:boolean;checkpointVerified:boolean;hintUsed:boolean;question:string|null
 };
 type Game={
@@ -266,28 +266,27 @@ export default function Home(){
   }catch(e){sound.play('error');setFormError((e as Error).message);}
   finally{setWorking(false);}
  }
- async function verify(value:string,method:'qr'|'backup'){
+ const verify=useCallback(async(value:string,method:'qr'|'backup')=>{
   if(!game?.stage)return;
   const current=game.stage;
-  setLoadingLabel('VERIFYING CHECKPOINT…');
+  setLoadingLabel('VERIFYING QR CODE…');
   setWorking(true);setNotice('');
   try{
    const data=await send('/api/checkpoint',{stageId:current.id,value,method});
    await refresh();sound.play('verify');setNotice(data.message);setScanned('');setCodeInput('');sessionStorage.removeItem('qr-stage');
   }catch(e){sound.play('error');setNotice((e as Error).message);if(method==='backup')triggerShake('code');}
   finally{setWorking(false);}
- }
+ },[game?.stage,refresh]);
  const onScan=useCallback((qr:string)=>{
-  setScanning(false);setScanned(qr);sound.play('verify');
+  setScanning(false);setScanned(qr);
   try{const url=new URL(qr);const id=url.searchParams.get('stage');if(id)sessionStorage.setItem('qr-stage',id);else sessionStorage.removeItem('qr-stage');}
   catch{sessionStorage.removeItem('qr-stage');}
-  setNotice('Joker mark detected! Tap Verify QR to open the puzzle.');
  },[]);
  async function solve(){
   if(!game?.stage)return;
   const solved=game.stage;
   const isFinal=game.completed.length+1>=game.total;
-  setLoadingLabel('CHECKING YOUR ANSWER…');
+  setLoadingLabel('CHECKING YOUR CODE…');
   setWorking(true);setNotice('');
   try{
    const res=await send('/api/challenge',{stageId:solved.id,answer});
@@ -380,6 +379,15 @@ export default function Home(){
  },[complete,view]);
  const fill=game&&game.total?Math.round((game.completed.length/game.total)*100):0;
  const qrStageMatch=!game?.stage||!sessionStorageSafe('qr-stage')||sessionStorageSafe('qr-stage')===game.stage.id;
+ const autoVerifiedRef=useRef('');
+ useEffect(()=>{
+  if(!scanned){autoVerifiedRef.current='';return;}
+  if(!game?.stage||game.stage.checkpointVerified||game.paused||working||!qrStageMatch)return;
+  const key=`${game.stage.id}:${scanned}`;
+  if(autoVerifiedRef.current===key)return;
+  autoVerifiedRef.current=key;
+  void verify(scanned,'qr');
+ },[scanned,game?.stage,game?.paused,working,qrStageMatch,verify]);
  const collection=useMemo(()=>Array.from({length:game?.total||5},(_,i)=>{
   const collected=game?.completed.find(s=>s.position===i+1);
   const active=game?.stage?.position===i+1;
@@ -506,37 +514,38 @@ export default function Home(){
          <div><span className="eyebrow">YOUR CURRENT MISSION</span><h2>{game.stage.title}</h2></div>
         <div className="stage-suit" aria-hidden>{game.stage.suit+'\uFE0E'}</div></div>
         <div className="mission-tabs" role="group" aria-label="Current mission panel">
-         <button aria-pressed={huntPanel==='clue'} onClick={()=>{sound.play('click');setHuntPanel('clue');}}><Eye size={15}/> The clue</button>
-         <button aria-pressed={huntPanel==='checkpoint'} onClick={()=>{sound.play('click');setHuntPanel('checkpoint');}}><ScanLine size={15}/>{game.stage.checkpointVerified?'The puzzle':'Checkpoint'}</button>
+         <button aria-pressed={huntPanel==='clue'} onClick={()=>{sound.play('click');setHuntPanel('clue');}}><Eye size={15}/> Find QR</button>
+         <button aria-pressed={huntPanel==='checkpoint'} onClick={()=>{sound.play('click');setHuntPanel('checkpoint');}}><ScanLine size={15}/>{game.stage.checkpointVerified?'Enter code':'Scan QR'}</button>
         </div>
-        {huntPanel==='clue'&&<div key={'clue-'+game.stage.id} className="mission-clue checkpoint-view-enter"><div className="clue-box"><span><Eye size={17}/> THE JOKER&apos;S CLUE</span><p>“{game.stage.clue}”</p></div>
-         <div className="mission-clue-actions"><button className="btn btn-blue" onClick={()=>{sound.play('click');setHuntPanel('checkpoint');}}>{game.stage.checkpointVerified?'Open puzzle':'At the checkpoint?'} <ArrowRight size={16}/></button></div>
+        {huntPanel==='clue'&&<div key={'clue-'+game.stage.id} className="mission-clue checkpoint-view-enter"><div className="clue-box"><span><Eye size={17}/> CLUE TO FIND THE QR CODE</span><p>“{game.stage.clue}”</p></div>
+         <div className="mission-clue-actions"><button className="btn btn-blue" onClick={()=>{sound.play('click');setHuntPanel('checkpoint');}}>{game.stage.checkpointVerified?'Open code clue':'Found the spot? Scan QR'} <ArrowRight size={16}/></button></div>
         </div>}
-        <div className="location-line"><Flag size={19}/><span>{game.stage.locationLabel}</span></div>
         {huntPanel==='checkpoint'&&(!game.stage.checkpointVerified?<div key={'checkpoint-'+game.stage.id} className="checkpoint-area checkpoint-view-enter">
-         <div className="checkpoint-title"><ScanLine/><div><h3>FIND THE CHECKPOINT.</h3>
-          <p>{game.stage.staffOnly?'This stage needs an organizer to verify your arrival.':"Scan the QR or enter its backup code."}</p></div></div>
+         <div className="checkpoint-title"><ScanLine/><div><h3>SCAN THE HIDDEN QR.</h3>
+          <p>{game.stage.staffOnly?'This stage needs an organizer to verify your arrival.':"Scan the QR code at the spot to unlock the next clue and code box."}</p></div></div>
          {!game.stage.staffOnly&&<>
           <div className="scan-actions">
            <button className="btn btn-blue" onClick={()=>{sound.play('open');setScanning(true);}}><ScanLine size={20}/> Scan QR with camera</button>
            {scanned&&<button className="btn btn-yellow checkpoint-pop-in" disabled={working||!qrStageMatch} onClick={()=>void verify(scanned,'qr')}>
             <Check size={17}/> Verify scanned QR</button>}
           </div>
-          {scanned&&!qrStageMatch&&<p className="error-note">This QR belongs to another stage. Find your current checkpoint.</p>}
+          {scanned&&!qrStageMatch&&<p className="error-note">This QR belongs to another stage. Follow your current clue to find the right spot.</p>}
           <div className="or-divider">OR USE THE BACKUP CODE</div>
           <form onSubmit={e=>{e.preventDefault();void verify(codeInput,'backup');}} className={'code-row'+(shakeTarget==='code'?' input-shake':'')}>
            <input value={codeInput} onChange={e=>setCodeInput(e.target.value)} placeholder="8-character backup code" maxLength={20} aria-label="Checkpoint backup code"/>
            <button className="btn btn-blue" disabled={working||!codeInput.trim()}>Verify <ArrowRight size={17}/></button>
           </form>
          </>}
-         <p className="help-text"><HelpCircle size={17}/> Missing QR? Ask checkpoint staff.</p>
+         <p className="help-text"><HelpCircle size={17}/> Can&apos;t scan? Ask checkpoint staff or enter the backup code.</p>
         </div>:<div key={'challenge-'+game.stage.id} className="challenge-panel checkpoint-unlock-enter">
-         <div className="challenge-unlocked"><CheckCircle2 size={18}/> CHECKPOINT VERIFIED · PUZZLE UNLOCKED</div>
-         <span className="eyebrow">THE JOKER ASKS…</span>
-         <h3>{game.stage.question}</h3>
+         <div className="challenge-unlocked"><CheckCircle2 size={18}/> QR VERIFIED · FIND THE SECRET CODE</div>
+         <div className="after-qr-clue">
+          <span className="eyebrow">CLUE TO FIND THE CODE</span>
+          <h3>{game.stage.question}</h3>
+         </div>
          <form onSubmit={e=>{e.preventDefault();void solve();}} className={'answer-row'+(shakeTarget==='answer'?' input-shake':'')}>
-          <input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Your answer goes here…" aria-label="Your puzzle answer" maxLength={150} required/>
-          <button className="btn btn-yellow" disabled={working||game.paused}>Submit answer <ArrowRight size={19}/></button>
+          <input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Enter the secret code…" aria-label="Secret code" maxLength={150} required/>
+          <button className="btn btn-yellow" disabled={working||game.paused}>Submit code <ArrowRight size={19}/></button>
          </form>
         </div>)}
        </div>}

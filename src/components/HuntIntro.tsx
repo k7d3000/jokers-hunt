@@ -115,8 +115,8 @@ export function HuntStory({ joined, count, onJoin, onOverlay }: {
 
 const rules = [
  ['♣︎', 'FORM YOUR CREW', 'Register your team and save your secret rejoin code.'],
- ['♠︎', 'FOLLOW THE CLUE', 'Find the campus checkpoint hidden behind each riddle.'],
- ['♦︎', 'CRACK THE CODE', 'Scan a QR (or use a backup code), then solve the puzzle.'],
+ ['♠︎', 'FIND THE HIDDEN QR', 'Follow the clue to track down each hidden QR spot on campus.'],
+ ['♦︎', 'SCAN & CRACK THE CODE', 'Scan the QR to unlock the next clue, find the secret code, and enter it.'],
  ['♥︎', 'COLLECT & CONQUER', 'Flip every mystery card to discover the final Joker secret.']
 ];
 

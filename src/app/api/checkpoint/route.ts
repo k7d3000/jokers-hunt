@@ -30,5 +30,5 @@ export const POST=action(async(r:NextRequest)=>{
   p_team:team.id,p_stage:stage.id,p_method:adminBypass?'staff':v.method
  });assertDb(error);
  if(!data) throw new ApiError(409,'Checkpoint could not be verified. Refresh and retry.');
- return json({ok:true,message:'Checkpoint found. The Joker has a question for you…'});
+ return json({ok:true,message:'QR verified! Follow the new clue to find the secret code.'});
 });

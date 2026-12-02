@@ -3760,3 +3760,105 @@ html[data-theme='dark'] .delete-team-dialog p:not(.hunt-label):not(.hunt-error) 
  border-color: rgba(19, 29, 42, 0.22);
  color: var(--muted);
 }
+
+/* ==========================================================================
+   Before-QR & After-QR Flow: Player After-QR Clue Card & Admin Phase Sections
+   ========================================================================== */
+.after-qr-clue {
+ display: grid;
+ gap: 8px;
+ padding: 14px 16px;
+ border-radius: 7px;
+ background: #f8f1e1;
+ border: 1.5px solid rgba(19, 29, 42, 0.16);
+ border-left: 4px solid var(--pink-text);
+}
+.hunt-app[data-theme='dark'] .after-qr-clue {
+ background: rgba(207, 90, 131, 0.12);
+ border-color: rgba(242, 141, 178, 0.32);
+ border-left-color: #f28db2;
+}
+.stage-admin-clues {
+ display: grid;
+ gap: 4px;
+ margin-top: 3px;
+ font-size: 12.5px;
+ line-height: 1.4;
+ color: var(--ink);
+}
+.stage-admin-clues > div {
+ display: -webkit-box;
+ -webkit-line-clamp: 2;
+ -webkit-box-orient: vertical;
+ overflow: hidden;
+}
+.stage-admin-clues em {
+ font-style: normal;
+ font-weight: 900;
+ font-size: 11px;
+ letter-spacing: .06em;
+ text-transform: uppercase;
+ color: var(--blue);
+ margin-right: 4px;
+}
+.stage-admin-clues > div:last-child em {
+ color: var(--pink-text);
+}
+.admin-shell[data-theme='dark'] .stage-admin-clues {
+ color: #d5e3f0;
+}
+.admin-shell[data-theme='dark'] .stage-admin-clues em {
+ color: #7dd0e0;
+}
+.admin-shell[data-theme='dark'] .stage-admin-clues > div:last-child em {
+ color: #f28db2;
+}
+
+.admin-phase-box {
+ display: grid;
+ gap: 12px;
+ padding: 14px 16px;
+ border-radius: 7px;
+ border: 1.5px solid rgba(19, 29, 42, 0.16);
+ background: #f7f3e8;
+}
+.admin-phase-before {
+ border-left: 4px solid var(--blue);
+}
+.admin-phase-after {
+ border-left: 4px solid var(--pink-text);
+}
+.admin-phase-tag {
+ display: inline-flex;
+ align-items: center;
+ width: fit-content;
+ padding: 4px 9px;
+ border-radius: 999px;
+ font: 900 10.5px/1 var(--body);
+ letter-spacing: .1em;
+ background: rgba(20, 111, 169, 0.14);
+ color: var(--deep);
+}
+.admin-phase-after .admin-phase-tag {
+ background: rgba(185, 68, 111, 0.15);
+ color: var(--pink-text);
+}
+.admin-shell[data-theme='dark'] .admin-phase-box {
+ background: #0b1c2e;
+ border-color: rgba(255, 247, 228, 0.16);
+}
+.admin-shell[data-theme='dark'] .admin-phase-before {
+ border-left-color: #5ab4f2;
+}
+.admin-shell[data-theme='dark'] .admin-phase-after {
+ border-left-color: #f28db2;
+}
+.admin-shell[data-theme='dark'] .admin-phase-before .admin-phase-tag {
+ background: rgba(90, 180, 242, 0.18);
+ color: #8fd0ff;
+}
+.admin-shell[data-theme='dark'] .admin-phase-after .admin-phase-tag {
+ background: rgba(242, 141, 178, 0.18);
+ color: #f7a6c4;
+}
+

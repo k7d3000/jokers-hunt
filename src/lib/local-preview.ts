@@ -84,7 +84,7 @@ async function run(r:NextRequest):Promise<NextResponse>{
    response=loginCookie('joker_team',{teamId:t!.id});
   }else if(route==='state'){
    const t=teamAuth(),stage=current(t),p=stage?progress(t,stage.id):null;
-   response=json({team:{name:t.name,leaderName:t.leaderName,memberNames:t.memberNames?.length?t.memberNames:[t.leaderName],startedAt:t.startedAt,startedPauseSeconds:t.startedPauseSeconds,finishedAt:t.finishedAt},paused:s.paused,pausedAt:s.pausedAt,pausedTotalSeconds:s.pausedTotalSeconds,total:ss().length,notStarted:!t.startedAt,completed:ss().filter(v=>t.progress.some(p=>p.stageId===v.id&&p.done)).map((v)=>({id:v.id,title:v.title,suit:v.suit,position:ss().findIndex(x=>x.id===v.id)+1})),stage:t.startedAt&&stage?{id:stage.id,position:ss().findIndex(v=>v.id===stage.id)+1,title:stage.title,suit:stage.suit,clue:stage.clue,locationLabel:stage.locationLabel,staffOnly:stage.staffOnly,checkpointVerified:!!p?.verified,hintUsed:!!p?.hint,question:p?.verified?stage.question:null}:null});
+   response=json({team:{name:t.name,leaderName:t.leaderName,memberNames:t.memberNames?.length?t.memberNames:[t.leaderName],startedAt:t.startedAt,startedPauseSeconds:t.startedPauseSeconds,finishedAt:t.finishedAt},paused:s.paused,pausedAt:s.pausedAt,pausedTotalSeconds:s.pausedTotalSeconds,total:ss().length,notStarted:!t.startedAt,completed:ss().filter(v=>t.progress.some(p=>p.stageId===v.id&&p.done)).map((v)=>({id:v.id,title:v.title,suit:v.suit,position:ss().findIndex(x=>x.id===v.id)+1})),stage:t.startedAt&&stage?{id:stage.id,position:ss().findIndex(v=>v.id===stage.id)+1,title:stage.title,suit:stage.suit,clue:stage.clue,staffOnly:stage.staffOnly,checkpointVerified:!!p?.verified,hintUsed:!!p?.hint,question:p?.verified?stage.question:null}:null});
   }else if(route==='team/start'){const t=teamAuth();active();if(!t.startedAt){t.startedAt=now();t.startedPauseSeconds=s.pausedTotalSeconds;}response=json({ok:true});}
   else if(['checkpoint','challenge','hint'].includes(route)){
    const t=teamAuth(),stage=current(t);if(!t.startedAt||!stage||stage.id!==body.stageId)fail(409,'Start your hunt and use your current stage.');
@@ -96,7 +96,7 @@ async function run(r:NextRequest):Promise<NextResponse>{
     if(v.staffOnly&&!adminBypass)fail(403,'This checkpoint needs staff verification.');
     if(!adminBypass&&!equal(value.toUpperCase(),(body.method==='qr'?v.qrToken:v.backupCode).toUpperCase()))fail(400,'Incorrect checkpoint code.');p.verified=true;
    }else{if(!p.verified)fail(403,'Verify the checkpoint first.');const ans=text('answer',1,150);if(!isAdminBypass(ans)&&!equal(ans.replace(/\s+/g,' ').toUpperCase(),v.answer.trim().replace(/\s+/g,' ').toUpperCase()))fail(400,'Not quite. Try again!');complete(t,v.id);}
-   response=json({ok:true,message:route==='checkpoint'?'Checkpoint verified. Solve the puzzle!':'Card collected!'});}
+   response=json({ok:true,message:route==='checkpoint'?'QR verified! Follow the new clue to find the secret code.':'Card collected!'});}
   }else if(route.startsWith('admin/')){
    isAdmin();
    if(route==='admin/leaderboard')response=json({rows:rankings(),paused:s.paused});

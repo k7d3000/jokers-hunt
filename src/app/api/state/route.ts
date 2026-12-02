@@ -17,7 +17,7 @@ export const GET=action(async()=>{
   notStarted:!team.started_at,
   stage:(team.started_at&&stage)?{
    id:stage.id,position:ss.findIndex(s=>s.id===stage.id)+1,title:stage.title,suit:stage.suit,
-   clue:stage.clue,locationLabel:stage.location_label,staffOnly:stage.staff_only,
+   clue:stage.clue,staffOnly:stage.staff_only,
    checkpointVerified:!!curr?.checkpoint_verified_at,
    hintUsed:!!curr?.hint_used_at,
    question:curr?.checkpoint_verified_at?stage.question:null

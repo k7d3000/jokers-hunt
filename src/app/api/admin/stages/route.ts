@@ -7,9 +7,9 @@ const base=z.object({
  title:z.string().trim().min(2).max(65),
  suit:z.enum(['♠','♥','♦','♣','★']),
  locationLabel:z.string().trim().min(2).max(110),
- clue:z.string().trim().min(5).max(1200),
+ clue:z.string().trim().min(2).max(1200),
  hint:z.string().trim().max(600).optional().default(''),
- question:z.string().trim().min(5).max(1200),
+ question:z.string().trim().min(2).max(1200),
  answer:z.string().trim().max(150).optional(),
  staffOnly:z.boolean(),enabled:z.boolean(),
  position:z.number().int().min(1).max(500)

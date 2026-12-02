@@ -22,7 +22,7 @@ type Team={
  completed:number;checkpointVerified:string[];currentStageId:string|null
 };
 const blank:Omit<Stage,'id'|'qrToken'|'backupCode'>={
- title:'',suit:'♠',position:1,locationLabel:'[Campus Location]',
+ title:'',suit:'♠',position:1,locationLabel:'',
  clue:'',hint:'',question:'',answer:'',staffOnly:false,enabled:true
 };
 async function req(url:string,options?:RequestInit){
@@ -202,11 +202,16 @@ export default function AdminPage(){
    </div>
    {notice&&<div className="admin-notice"><span>{notice}</span><button onClick={()=>setNotice('')}><X size={16}/></button></div>}
    {tab==='stages'&&<div className="admin-body">
-    <div className="admin-section-heading"><div><h2>YOUR MYSTERY DECK</h2><p>Change clues, answers, order and stage count whenever necessary.</p></div>
+    <div className="admin-section-heading"><div><h2>YOUR MYSTERY DECK</h2><p>Set each stage&apos;s Before-QR clue (to find the hidden QR) and After-QR clue + secret code.</p></div>
      <button className="btn btn-blue" onClick={()=>setEditing({...blank,position:stages.length+1})}><Plus size={17}/> New stage</button></div>
     {stages.slice().sort((a,b)=>a.position-b.position).map((s,i)=><div className="stage-admin-row" key={s.id}>
      <div className="stage-admin-suit">{s.suit}</div>
-     <div className="stage-admin-info"><b>{String(s.position).padStart(2,'0')} / {s.title}</b><span>{s.locationLabel}</span>
+     <div className="stage-admin-info"><b>{String(s.position).padStart(2,'0')} / {s.title}</b>
+      <span>Admin location (hidden from players): {s.locationLabel}</span>
+      <div className="stage-admin-clues">
+       <div><em>Before QR:</em> {s.clue}</div>
+       <div><em>After QR:</em> {s.question}</div>
+      </div>
       <div className="stage-admin-pills">
        <span className={'admin-pill '+(s.staffOnly?'pill-staff':'pill-qr')}>{s.staffOnly?'STAFF VERIFIED':'QR + BACKUP'}</span>
        <span className={'admin-pill '+(s.enabled?'pill-live':'pill-off')}>{s.enabled?'ENABLED':'DISABLED'}</span>
@@ -298,17 +303,32 @@ export default function AdminPage(){
      <button className="icon-btn" onClick={()=>setEditing(null)} aria-label="Close"><X size={22}/></button></div>
     <form onSubmit={e=>{e.preventDefault();void saveStage();}} className="edit-form">
      <div className="edit-grid">
-      <label>TITLE <input required value={editing.title||''} onChange={e=>setEditing({...editing,title:e.target.value})}/></label>
+      <label>STAGE TITLE <input required placeholder="e.g. The Hidden Courtyard" value={editing.title||''} onChange={e=>setEditing({...editing,title:e.target.value})}/></label>
       <label>PLAYING-CARD SUIT <select value={editing.suit} onChange={e=>setEditing({...editing,suit:e.target.value as Stage['suit']})}>
        {['♠','♥','♦','♣','★'].map(s=><option key={s} value={s}>{s}</option>)}</select></label>
       <label>ORDER <input type="number" min="1" max="500" value={editing.position} onChange={e=>setEditing({...editing,position:Number(e.target.value)})}/></label>
-      <label>PHYSICAL LOCATION <input required value={editing.locationLabel||''} onChange={e=>setEditing({...editing,locationLabel:e.target.value})}/></label>
+      <label>ORGANIZER LOCATION (HIDDEN) <input required placeholder="e.g. Behind Library Pillar 4" value={editing.locationLabel||''} onChange={e=>setEditing({...editing,locationLabel:e.target.value})}/>
+       <small>Admin &amp; poster reference only — players never see this.</small></label>
      </div>
-     <label>PLAYER&apos;S CLUE <textarea required rows={3} value={editing.clue||''} onChange={e=>setEditing({...editing,clue:e.target.value})}/></label>
 
-     <label>PUZZLE / CHALLENGE <textarea required rows={3} value={editing.question||''} onChange={e=>setEditing({...editing,question:e.target.value})}/></label>
-     <label>CORRECT ANSWER <input required={!editing.id} value={editing.answer||''} onChange={e=>setEditing({...editing,answer:e.target.value})}/>
-      <small>Stored securely on the server; not sent to players. Answers ignore casing and extra spaces.</small></label>
+     <div className="admin-phase-box admin-phase-before">
+      <span className="admin-phase-tag">STEP 1 · BEFORE QR SCAN</span>
+      <label>CLUE TO FIND THE QR CODE
+       <textarea required rows={3} placeholder="Write the riddle or clue that leads players to the hidden QR spot (without giving away the exact location)…" value={editing.clue||''} onChange={e=>setEditing({...editing,clue:e.target.value})}/>
+       <small>Shown to players first so they can track down this stage&apos;s QR code.</small>
+      </label>
+     </div>
+
+     <div className="admin-phase-box admin-phase-after">
+      <span className="admin-phase-tag">STEP 2 · AFTER QR SCAN</span>
+      <label>CLUE TO FIND THE SECRET CODE
+       <textarea required rows={3} placeholder="Write the clue or challenge unlocked AFTER scanning the QR so players can find the secret code…" value={editing.question||''} onChange={e=>setEditing({...editing,question:e.target.value})}/>
+       <small>Locked on the server until the team scans the QR code (or uses the backup code).</small>
+      </label>
+      <label>SECRET CODE / ANSWER <input required={!editing.id} placeholder="e.g. 4829 or JOKER" value={editing.answer||''} onChange={e=>setEditing({...editing,answer:e.target.value})}/>
+       <small>The code teams enter after scanning the QR to collect this card. Ignores casing and extra spaces.</small></label>
+     </div>
+
      <div className="admin-checks">
       <label><input type="checkbox" checked={editing.enabled??true} onChange={e=>setEditing({...editing,enabled:e.target.checked})}/> Stage enabled</label>
       <label><input type="checkbox" checked={editing.staffOnly??false} onChange={e=>setEditing({...editing,staffOnly:e.target.checked})}/> Staff verification required</label>
