@@ -193,17 +193,32 @@ const TEST_STAGES = [
 ] as const;
 
 export async function ensureTestStages() {
- const {count,error}=await db.from('stages').select('id',{count:'exact',head:true});
+ const {data:existing,error}=await db.from('stages').select('id,backup_ciphertext');
  assertDb(error);
- if((count??0)>0) return;
+ if(existing && existing.length>0) {
+  for(const row of existing) {
+   let current='';
+   try{ current=unseal(row.backup_ciphertext); }catch{}
+   if(current.length!==4 || /^(TEST|DEMO)/i.test(current)) {
+    const fresh=newBackupCode();
+    const {error:upErr}=await db.from('stages').update({
+     backup_hash:hashCheckpoint(fresh),
+     backup_ciphertext:seal(fresh)
+    }).eq('id',row.id);
+    assertDb(upErr);
+   }
+  }
+  return;
+ }
  const rows=TEST_STAGES.map(s=>{
   const qr=newCheckpoint();
+  const backup=newBackupCode();
   return {
    id:s.id,position:s.position,title:s.title,suit:s.suit,location_label:s.location,
    clue:s.clue,hint:s.hint,question:s.question,
    answer_hash:hashAnswer(s.answer),answer_ciphertext:seal(s.answer),
    qr_hash:hashCheckpoint(qr),qr_ciphertext:seal(qr),
-   backup_hash:hashCheckpoint(s.backup),backup_ciphertext:seal(s.backup),
+   backup_hash:hashCheckpoint(backup),backup_ciphertext:seal(backup),
    staff_only:false,enabled:true
   };
  });
