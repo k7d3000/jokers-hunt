@@ -727,7 +727,7 @@ export default function AdminPlayerPreview() {
                       {glyph ? 'QR VERIFIED · DECODE THE SCRIPT' : 'QR VERIFIED · FIND THE SECRET CODE'}
                      </div>
                      {glyph ? (
-                      <ElderglyphBoard tokens={glyph.tokens} prompt={glyph.prompt} />
+                      <ElderglyphBoard tokens={glyph.tokens} />
                      ) : (
                       <div className="after-qr-clue">
                        <span className="eyebrow">CLUE TO FIND THE CODE</span>

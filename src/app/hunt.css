@@ -4209,9 +4209,8 @@ html[data-theme='dark'] .delete-team-dialog p:not(.hunt-label):not(.hunt-error) 
 .elderglyph-head {
  display: flex;
  align-items: center;
- justify-content: space-between;
+ justify-content: center;
  gap: 8px;
- flex-wrap: nowrap;
 }
 .elderglyph-pill {
  display: inline-flex;

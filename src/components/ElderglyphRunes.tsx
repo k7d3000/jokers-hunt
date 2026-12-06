@@ -164,18 +164,11 @@ function DigitRuneSvg({ id }: { id: string }) {
  );
 }
 
-export function ElderglyphBoard({
- tokens,
- prompt
-}: {
- tokens: RuneToken[];
- prompt?: string;
-}) {
+export function ElderglyphBoard({ tokens }: { tokens: RuneToken[] }) {
  return (
   <div className="elderglyph-board" aria-label="Ancient script symbols to decode">
    <div className="elderglyph-head">
     <span className="elderglyph-pill">✦ ELDERGLYPH SCRIPT</span>
-    <span className="elderglyph-sub">{prompt || 'Decode with your key'}</span>
    </div>
    <div className="elderglyph-grid">
     {tokens.map((t, i) => (

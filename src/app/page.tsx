@@ -544,7 +544,7 @@ export default function Home(){
           const glyph=parseElderglyph(game.stage.question)||(isSecretStage?parseElderglyph('[ELDERGLYPH:STAFF PARKING NUMBER 184]'):null);
           return <>
            <div className="challenge-unlocked"><CheckCircle2 size={15}/> {glyph?'QR VERIFIED · DECODE THE SCRIPT':'QR VERIFIED · FIND THE SECRET CODE'}</div>
-           {glyph ? <ElderglyphBoard tokens={glyph.tokens} prompt={glyph.prompt}/> : <div className="after-qr-clue">
+           {glyph ? <ElderglyphBoard tokens={glyph.tokens}/> : <div className="after-qr-clue">
             <span className="eyebrow">CLUE TO FIND THE CODE</span>
             <h3 className="after-qr-text">{game.stage.question}</h3>
            </div>}
