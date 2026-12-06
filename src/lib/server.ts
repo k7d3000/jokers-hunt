@@ -170,8 +170,8 @@ const TEST_STAGES = [
   id:'10000000-0000-4000-8000-000000000003',position:3,title:'The Secret Alphabet',suit:'♦',
   location:'Student Lounge',
   clue:'A coded diamond waits where players take a break between classes.',
-  hint:'Shift every letter back by three places in the alphabet.',
-  question:'Shift each letter back 3 places in the alphabet:\nVWDII SDUNLQJ QXPEHU 184',
+  hint:'Use your Elderglyph decoder sheet to read each boxed word sigil and plain number rune.',
+  question:'[ELDERGLYPH:STAFF PARKING NUMBER 184]',
   answer:'JOKER',backup:'R!2X'
  },
  {
@@ -192,7 +192,7 @@ const TEST_STAGES = [
  }
 ] as const;
 
-const SECRET_ALPHABET_CIPHER='Shift each letter back 3 places in the alphabet:\nVWDII SDUNLQJ QXPEHU 184';
+const ELDERGLYPH_STAGE4='[ELDERGLYPH:STAFF PARKING NUMBER 184]';
 
 export async function ensureTestStages() {
  const {data:existing,error}=await db.from('stages').select('id,title,question,backup_ciphertext');
@@ -208,8 +208,8 @@ export async function ensureTestStages() {
     patch.backup_ciphertext=seal(fresh);
    }
    const isSecretAlphabet=row.id==='10000000-0000-4000-8000-000000000003'||String(row.title||'').toLowerCase().includes('secret alphabet');
-   if(isSecretAlphabet && typeof row.question==='string' && row.question.includes('MRNHU')) {
-    patch.question=SECRET_ALPHABET_CIPHER;
+   if(isSecretAlphabet && typeof row.question==='string' && (row.question.includes('MRNHU')||row.question.includes('VWDII'))) {
+    patch.question=ELDERGLYPH_STAGE4;
    }
    if(Object.keys(patch).length>0) {
     const {error:upErr}=await db.from('stages').update(patch).eq('id',row.id);

@@ -22,7 +22,7 @@ function initial():Store{
  const samples=[
   ['The Whispering Card','♠','Library','Where stories sleep, your first card waits.','Listen for something that repeats.','What speaks without a mouth and hears without ears?','ECHO'],
   ['Three Is a Crowd','♥','Courtyard','Meet where the paths cross.','Count each pair once.','Three people shake hands with each other once. How many handshakes?','3'],
-  ['The Secret Alphabet','♦','Student lounge','A secret is hiding where students unwind.','Move each letter back three places.','Shift each letter back 3 places in the alphabet:\nVWDII SDUNLQJ QXPEHU 184','JOKER'],
+  ['The Secret Alphabet','♦','Student lounge','A secret is hiding where students unwind.','Use your Elderglyph decoder key.','[ELDERGLYPH:STAFF PARKING NUMBER 184]','JOKER'],
   ['A Matter of Suits','♣','Main hall','Find your next card at the heart of campus.','It is one of the two red suits.','Which red playing-card suit has a point at both top and bottom?','DIAMONDS'],
   ['The Final Key','★','Club room','The Joker awaits where your crew belongs.','You use it to type.','What has keys but no locks, space but no rooms, and Enter but no doorway?','KEYBOARD']
  ];

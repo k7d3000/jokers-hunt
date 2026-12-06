@@ -38,7 +38,7 @@ const samples=[
   title:'The Secret Alphabet',suit:'♦',location:'[Campus Location 3 — edit in Admin]',
   clue:'The third checkpoint belongs at [Campus Location 3]. Your next card likes to keep secrets.',
   hint:'For the puzzle, move every letter back by three in the alphabet.',
-  question:'Shift each letter back 3 places in the alphabet:\nVWDII SDUNLQJ QXPEHU 184',
+  question:'[ELDERGLYPH:STAFF PARKING NUMBER 184]',
   answer:'JOKER'
  },
  {

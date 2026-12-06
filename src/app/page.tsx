@@ -9,6 +9,7 @@ import { captainPhoneSchema } from '@/lib/team-input';
 import { downloadVictoryCard } from '@/lib/victory-card';
 import { sound } from '@/lib/sound';
 import QrScanner from '@/components/QrScanner';
+import { ElderglyphBoard, parseElderglyph } from '@/components/ElderglyphRunes';
 import { JokerArtwork, CollectionCard, LeaderboardArtwork, PlayingCardArtwork } from '@/components/HuntArtwork';
 import { HuntDialog,HuntHeader,HuntStory,HuntTabs,JokerLoader,JokerOrbit,suits,type HuntOverlay,type HuntTheme,type HuntView } from '@/components/HuntIntro';
 
@@ -538,18 +539,17 @@ export default function Home(){
          </>}
          <p className="help-text"><HelpCircle size={17}/> Can&apos;t scan? Ask checkpoint staff or enter the backup code.</p>
         </div>:<div key={'challenge-'+game.stage.id} className="challenge-panel checkpoint-unlock-enter">
-         <div className="challenge-unlocked"><CheckCircle2 size={16}/> QR VERIFIED · FIND THE SECRET CODE</div>
-         <div className="after-qr-clue">
-          <span className="eyebrow">CLUE TO FIND THE CODE</span>
-          {(()=>{
-           const lines=(game.stage.question||'').split('\n').map(l=>l.trim()).filter(Boolean);
-           if(lines.length>1)return <>
-            <p className="after-qr-prompt">{lines[0]}</p>
-            <div className="after-qr-cipher">{lines.slice(1).join('\n')}</div>
-           </>;
-           return <h3 className="after-qr-text">{game.stage.question}</h3>;
-          })()}
-         </div>
+         {(()=>{
+          const isSecretStage=game.stage.title.toLowerCase().includes('secret alphabet')||(game.stage.position===4&&/alphabet|glyph|rune|script|secret/i.test(game.stage.title));
+          const glyph=parseElderglyph(game.stage.question)||(isSecretStage?parseElderglyph('[ELDERGLYPH:STAFF PARKING NUMBER 184]'):null);
+          return <>
+           <div className="challenge-unlocked"><CheckCircle2 size={15}/> {glyph?'QR VERIFIED · DECODE THE SCRIPT':'QR VERIFIED · FIND THE SECRET CODE'}</div>
+           {glyph ? <ElderglyphBoard tokens={glyph.tokens} prompt={glyph.prompt}/> : <div className="after-qr-clue">
+            <span className="eyebrow">CLUE TO FIND THE CODE</span>
+            <h3 className="after-qr-text">{game.stage.question}</h3>
+           </div>}
+          </>;
+         })()}
          <form onSubmit={e=>{e.preventDefault();void solve();}} className={'answer-row'+(shakeTarget==='answer'?' input-shake':'')}>
           <input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Enter the secret code…" aria-label="Secret code" maxLength={150} required/>
           <button className="btn btn-yellow" disabled={working||game.paused}>Submit code <ArrowRight size={19}/></button>
