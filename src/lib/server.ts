@@ -83,8 +83,26 @@ export function unseal(s:string){
  return Buffer.concat([decipher.update(b.subarray(28)),decipher.final()]).toString('utf8');
 }
 const alpha='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const backupLetters='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const backupDigits='23456789';
+const backupSymbols='@#$%&*!?';
+const backupAll=backupLetters+backupDigits+backupSymbols;
 export function code(length:number) {
  const bytes=randomBytes(length); return [...bytes].map(n=>alpha[n%alpha.length]).join('');
+}
+export function newBackupCode() {
+ const b=randomBytes(8);
+ const chars=[
+  backupLetters[b[0]%backupLetters.length],
+  backupDigits[b[1]%backupDigits.length],
+  backupSymbols[b[2]%backupSymbols.length],
+  backupAll[b[3]%backupAll.length]
+ ];
+ for(let i=chars.length-1;i>0;i--){
+  const j=b[4+i]%(i+1);
+  [chars[i],chars[j]]=[chars[j],chars[i]];
+ }
+ return chars.join('');
 }
 export function newAccess(){const s=code(8);return `${s.slice(0,4)}-${s.slice(4)}`;}
 export function newCheckpoint(){return randomBytes(24).toString('base64url');}
@@ -138,7 +156,7 @@ const TEST_STAGES = [
   clue:'Where stories sleep in silent rows, the Joker hid your opening spade.',
   hint:'Listen closely for a voice that only repeats.',
   question:'I speak without a mouth and hear without ears. I have no body, but I come alive with sound. What am I?',
-  answer:'ECHO',backup:'TEST0001'
+  answer:'ECHO',backup:'K7#Q'
  },
  {
   id:'10000000-0000-4000-8000-000000000002',position:2,title:'Three Is a Crowd',suit:'♥',
@@ -146,7 +164,7 @@ const TEST_STAGES = [
   clue:'Meet where the campus paths cross in the open air to claim the heart.',
   hint:'Count each unique pair once.',
   question:'Three students all shake hands with one another exactly once. How many handshakes happen?',
-  answer:'3',backup:'TEST0002'
+  answer:'3',backup:'9@M4'
  },
  {
   id:'10000000-0000-4000-8000-000000000003',position:3,title:'The Secret Alphabet',suit:'♦',
@@ -154,7 +172,7 @@ const TEST_STAGES = [
   clue:'A coded diamond waits where players take a break between classes.',
   hint:'Shift every letter back by three places in the alphabet.',
   question:'Decode the word MRNHU using a Caesar shift of three letters backwards. What word appears?',
-  answer:'JOKER',backup:'TEST0003'
+  answer:'JOKER',backup:'R!2X'
  },
  {
   id:'10000000-0000-4000-8000-000000000004',position:4,title:'A Matter of Suits',suit:'♣',
@@ -162,7 +180,7 @@ const TEST_STAGES = [
   clue:'Step into the busiest hall on campus — the Joker left a club in plain sight.',
   hint:'Think of the two red suits in a standard deck.',
   question:'In a standard deck, which red suit has a point at both the top and bottom of its symbol?',
-  answer:'DIAMONDS',backup:'TEST0004'
+  answer:'DIAMONDS',backup:'5&T8'
  },
  {
   id:'10000000-0000-4000-8000-000000000005',position:5,title:'The Final Key',suit:'★',
@@ -170,7 +188,7 @@ const TEST_STAGES = [
   clue:'One last checkpoint stands between your crew and the Joker. Finish the final riddle to claim the crown.',
   hint:'You are probably looking at one right now.',
   question:'I have keys but no locks, space but no rooms, and Enter but no doorway. What am I?',
-  answer:'KEYBOARD',backup:'TEST0005'
+  answer:'KEYBOARD',backup:'P?6N'
  }
 ] as const;
 

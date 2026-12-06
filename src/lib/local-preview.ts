@@ -14,6 +14,7 @@ const directory=path.join(process.cwd(),'.local-data'),file=path.join(directory,
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const accessHash=(s:string)=>hash(s.toUpperCase().replace(/[^A-Z0-9]/g,''));
 const access=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...randomBytes(8)].map(b=>a[b%32]).join('');return c.slice(0,4)+'-'+c.slice(4);};
+const newBackup=()=>{const l='ABCDEFGHJKLMNPQRSTUVWXYZ',d='23456789',y='@#$%&*!?',all=l+d+y,b=randomBytes(8),c=[l[b[0]%l.length],d[b[1]%d.length],y[b[2]%y.length],all[b[3]%all.length]];for(let i=3;i>0;i--){const j=b[4+i]%(i+1);[c[i],c[j]]=[c[j],c[i]];}return c.join('');};
 const now=()=>new Date().toISOString();
 const fail=(status:number,message:string):never=>{throw Object.assign(new Error(message),{status});};
 const equal=(a:string,b:string)=>timingSafeEqual(Buffer.from(hash(a),'hex'),Buffer.from(hash(b),'hex'));
@@ -25,7 +26,7 @@ function initial():Store{
   ['A Matter of Suits','♣','Main hall','Find your next card at the heart of campus.','It is one of the two red suits.','Which red playing-card suit has a point at both top and bottom?','DIAMONDS'],
   ['The Final Key','★','Club room','The Joker awaits where your crew belongs.','You use it to type.','What has keys but no locks, space but no rooms, and Enter but no doorway?','KEYBOARD']
  ];
- const stages=samples.map(([title,suit,locationLabel,clue,hint,question,answer],i)=>({id:randomUUID(),position:i+1,title,suit,locationLabel,clue,hint,question,answer,qrToken:randomBytes(24).toString('base64url'),backupCode:`DEMO000${i+1}`,staffOnly:false,enabled:true}));
+ const stages=samples.map(([title,suit,locationLabel,clue,hint,question,answer],i)=>({id:randomUUID(),position:i+1,title,suit,locationLabel,clue,hint,question,answer,qrToken:randomBytes(24).toString('base64url'),backupCode:newBackup(),staffOnly:false,enabled:true}));
  return {stages,teams:['Wild Cards','Royal Flush','The Aces'].map((name,i)=>({id:randomUUID(),name,leaderName:['Alex','Sam','Noor'][i],size:3,accessHash:accessHash(`JH-DEMO-000${i+1}-TEAM`),startedAt:now(),finishedAt:null,startedPauseSeconds:0,finishedPauseSeconds:0,progress:stages.slice(0,2-i).map(s=>({stageId:s.id,verified:true,done:true,hint:false}))})),sessions:{},paused:false,pausedAt:null,pausedTotalSeconds:0,helpPhone:'',audit:[]};
 }
 let queue:Promise<unknown>=Promise.resolve();
@@ -120,11 +121,11 @@ async function run(r:NextRequest):Promise<NextResponse>{
     if(r.method==='POST'){
      const verb=text('action');
      if(verb==='create'||verb==='update'){
-      const v=z.object({title:z.string().min(2).max(65),suit:z.enum(['♠','♥','♦','♣','★']),locationLabel:z.string().min(2).max(110),clue:z.string().min(5).max(1200),hint:z.string().max(600).optional().default(''),question:z.string().min(5).max(1200),answer:z.string().max(150).optional(),staffOnly:z.boolean(),enabled:z.boolean(),position:z.number().int().min(1).max(500)}).parse(body.stage);
-      if(verb==='create'){if(!v.answer)fail(400,'Answer required.');s.stages.push({...v,id:randomUUID(),answer:v.answer!,qrToken:randomBytes(24).toString('base64url'),backupCode:randomBytes(4).toString('hex').toUpperCase()});}
+      const v=z.object({title:z.string().min(2).max(65),suit:z.enum(['♠','♥','♦','♣','★']),locationLabel:z.string().min(2).max(110),clue:z.string().min(2).max(1200),hint:z.string().max(600).optional().default(''),question:z.string().min(2).max(1200),answer:z.string().max(150).optional(),staffOnly:z.boolean(),enabled:z.boolean(),position:z.number().int().min(1).max(500)}).parse(body.stage);
+      if(verb==='create'){if(!v.answer)fail(400,'Answer required.');s.stages.push({...v,id:randomUUID(),answer:v.answer!,qrToken:randomBytes(24).toString('base64url'),backupCode:newBackup()});}
       else{const old=s.stages.find(v=>v.id===body.id);if(!old)fail(404,'Stage not found.');Object.assign(old!,v,{answer:v.answer||old!.answer});}
      }else if(verb==='reorder'){const ids=z.array(z.string()).parse(body.ids);if(ids.length!==s.stages.length||new Set(ids).size!==ids.length||s.stages.some(v=>!ids.includes(v.id)))fail(400,'Include every stage once.');ids.forEach((id,i)=>s.stages.find(v=>v.id===id)!.position=i+1);}
-     else{const v=s.stages.find(v=>v.id===body.id);if(!v)fail(404,'Stage not found.');if(verb==='delete'){if(s.teams.some(t=>t.progress.some(p=>p.stageId===v!.id)))fail(409,'Teams have progress here. Disable this stage instead.');s.stages=s.stages.filter(x=>x.id!==v!.id);}else if(verb==='rotateQr')v!.qrToken=randomBytes(24).toString('base64url');else if(verb==='rotateBackup')v!.backupCode=randomBytes(4).toString('hex').toUpperCase();else fail(400,'Unknown action.');}
+     else{const v=s.stages.find(v=>v.id===body.id);if(!v)fail(404,'Stage not found.');if(verb==='delete'){if(s.teams.some(t=>t.progress.some(p=>p.stageId===v!.id)))fail(409,'Teams have progress here. Disable this stage instead.');s.stages=s.stages.filter(x=>x.id!==v!.id);}else if(verb==='rotateQr')v!.qrToken=randomBytes(24).toString('base64url');else if(verb==='rotateBackup')v!.backupCode=newBackup();else fail(400,'Unknown action.');}
      log(verb);
     }response=json({stages:s.stages});
    }else if(route==='admin/export'){

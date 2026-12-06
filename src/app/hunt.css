@@ -987,28 +987,352 @@ button.team-admin-card { text-align: left; }
 .victory-menu { display:flex; justify-content:center; gap:10px; flex:none; }
 .victory-menu .btn { min-height:40px; padding:8px 12px; font-size:12px; }
 .victory-reworked .victory-certificate { display:none; }
-/* A matching screen preview and print-ready A4 checkpoint poster. */
-.checkpoint-poster { position:relative; isolation:isolate; overflow:hidden; width:min(100%,500px); aspect-ratio:210/297; margin:24px auto; background:#fffaf0; color:#152d44; border:3px solid #152d44; box-shadow:8px 8px 0 #152d4425; padding:8% 7%; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; }
-.poster-background { position:absolute; inset:0; z-index:-1; pointer-events:none; }
-.poster-background:after { content:''; position:absolute; inset:12px; border:1px solid #b9446f66; }
-.poster-court { position:absolute; width:38%; aspect-ratio:150/218; opacity:.14; }
-.poster-court svg { width:100%; height:100%; }
-.poster-court-left { left:-10%; top:4%; rotate:-22deg; }
-.poster-court-right { right:-10%; bottom:4%; rotate:23deg; }
-.poster-pip { position:absolute; right:8%; top:5%; color:#b9446f; font:700 35px Georgia,serif; opacity:.2; }
-.checkpoint-poster header { width:100%; position:relative; }
-.checkpoint-poster header>span { display:block; font-size:11px; font-weight:900; letter-spacing:.12em; margin-bottom:14px; }
-.checkpoint-poster header>b { display:inline-block; padding:7px 14px; background:#ffd52f; border:1px solid #152d44; font-size:14px; font-weight:900; letter-spacing:.08em; }
-.checkpoint-poster header h2 { font:400 clamp(20px,3vw,32px)/1.1 var(--display); margin:12px 0 5px; overflow-wrap:anywhere; }
-.checkpoint-poster header p { font-size:13px; margin:0; }
-.poster-qr { flex:none; width:76%; aspect-ratio:1; background:#fff; border:2px solid #152d44; border-radius:8px; padding:12px; margin:15px 0; }
-.poster-qr img { display:block; width:100%; height:100%; object-fit:contain; }
-.poster-instructions b { font-size:15px; letter-spacing:.04em; }
-.poster-instructions p { font-size:12px; margin:5px 0 14px; }
-.checkpoint-poster footer { width:100%; border-top:1px dashed #152d4460; padding-top:12px; }
-.checkpoint-poster footer span { display:block; font-size:9px; font-weight:800; }
-.checkpoint-poster footer strong { display:block; margin-top:6px; font-size:24px; letter-spacing:.13em; font-weight:900; }
-.poster-edge-pip { position:absolute; bottom:9px; left:17px; font:800 24px Georgia,serif; color:#b9446f; }
+/* Refined Editorial Cream GUVoices × German Festival A4 Checkpoint Poster */
+.checkpoint-poster {
+ position: relative;
+ isolation: isolate;
+ overflow: hidden;
+ width: min(100%, 490px);
+ aspect-ratio: 210 / 297;
+ margin: 24px auto;
+ background-color: #fffaf0;
+ background-image:
+  linear-gradient(rgba(20, 111, 169, 0.075) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(20, 111, 169, 0.075) 1px, transparent 1px);
+ background-size: 28px 28px;
+ color: #131d2a;
+ border: 2.5px solid #131d2a;
+ border-radius: 10px;
+ box-shadow: 7px 7px 0 rgba(19, 29, 42, 0.22);
+ display: flex;
+ flex-direction: column;
+ text-align: center;
+ print-color-adjust: exact;
+ -webkit-print-color-adjust: exact;
+}
+.poster-masthead {
+ position: relative;
+ flex: none;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ padding: 18px 22px 15px 52px;
+ background-color: #146fa9;
+ background-image:
+  linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+ background-size: 24px 24px;
+ color: #fff7e4;
+ text-align: left;
+ overflow: hidden;
+}
+.poster-starburst {
+ position: absolute;
+ left: -12px;
+ top: -10px;
+ width: 62px;
+ height: 62px;
+ pointer-events: none;
+}
+.poster-brand-text {
+ position: relative;
+ z-index: 1;
+ display: flex;
+ flex-direction: column;
+ gap: 3px;
+ min-width: 0;
+}
+.poster-brand-kicker {
+ font: 800 10px/1.1 var(--body);
+ letter-spacing: .16em;
+ color: #ffd52f;
+ text-transform: uppercase;
+}
+.poster-brand-title {
+ font: 400 clamp(19px, 3vw, 24px)/1 var(--display);
+ letter-spacing: -.015em;
+ color: #fff7e4;
+ text-shadow: 2px 2px 0 #131d2a;
+}
+.poster-club-badges {
+ position: relative;
+ z-index: 1;
+ display: flex;
+ align-items: center;
+ gap: 7px;
+ flex: none;
+}
+.poster-club-badge {
+ width: 42px;
+ height: 42px;
+ border-radius: 50%;
+ background: #ffffff;
+ border: 2px solid #131d2a;
+ padding: 2px;
+ object-fit: cover;
+ box-shadow: 2px 2px 0 #131d2a;
+}
+.poster-tricolor {
+ flex: none;
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ height: 9px;
+ border-top: 2px solid #131d2a;
+ border-bottom: 2px solid #131d2a;
+}
+.poster-tricolor span:nth-child(1) { background: #131d2a; }
+.poster-tricolor span:nth-child(2) { background: #d62828; }
+.poster-tricolor span:nth-child(3) { background: #ffd52f; }
+
+.poster-body {
+ position: relative;
+ flex: 1;
+ min-height: 0;
+ padding: 20px 24px 22px;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+}
+.poster-sparkle {
+ position: absolute;
+ pointer-events: none;
+}
+.poster-sparkle-tr {
+ top: 14px;
+ right: 18px;
+ width: 28px;
+ height: 28px;
+}
+.poster-sparkle-bl {
+ bottom: 92px;
+ left: 16px;
+ width: 22px;
+ height: 22px;
+}
+.poster-stage-head {
+ position: relative;
+ z-index: 1;
+ width: 100%;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 8px;
+}
+.poster-stage-pill {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 6px 14px;
+ border-radius: 999px;
+ background: #ffd52f;
+ border: 2px solid #131d2a;
+ box-shadow: 2px 2px 0 #131d2a;
+ font: 900 11.5px/1 var(--body);
+ letter-spacing: .13em;
+ color: #131d2a;
+}
+.poster-stage-pill i {
+ font-style: normal;
+ opacity: .55;
+}
+.poster-stage-pill em {
+ font-style: normal;
+ font-family: Georgia, serif;
+ font-size: 13.5px;
+ line-height: 1;
+}
+.poster-stage-pill em.is-red {
+ color: #b9446f;
+}
+.poster-stage-head h2 {
+ margin: 0;
+ padding: 0 12px;
+ font: 400 clamp(21px, 3.2vw, 28px)/1.08 var(--display);
+ letter-spacing: -.02em;
+ text-transform: uppercase;
+ color: #131d2a;
+ overflow-wrap: anywhere;
+}
+
+/* Detailed Playing-Card Focal QR Holder */
+.poster-card-stage {
+ position: relative;
+ width: 100%;
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ padding: 2px 0;
+}
+.poster-peek {
+ position: absolute;
+ width: 92px;
+ aspect-ratio: 150 / 218;
+ opacity: .42;
+ pointer-events: none;
+ z-index: 0;
+}
+.poster-peek svg {
+ width: 100%;
+ height: 100%;
+ display: block;
+}
+.poster-peek-left {
+ left: 4px;
+ top: 14%;
+ transform: rotate(-14deg);
+}
+.poster-peek-right {
+ right: 4px;
+ bottom: 10%;
+ transform: rotate(14deg);
+}
+.poster-playing-card {
+ position: relative;
+ z-index: 1;
+ width: 78%;
+ background: #ffffff;
+ border: 2.5px solid #131d2a;
+ border-radius: 14px;
+ box-shadow: 6px 6px 0 #146fa9;
+ padding: 14px 36px;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+}
+.poster-card-corner {
+ position: absolute;
+ width: 26px;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 2px;
+ font-family: Georgia, serif;
+ color: #131d2a;
+ line-height: 1;
+}
+.poster-card-corner.is-red {
+ color: #b9446f;
+}
+.poster-card-corner b {
+ font-size: 13.5px;
+ font-weight: 900;
+ letter-spacing: -.02em;
+ font-variant-numeric: tabular-nums;
+}
+.poster-card-corner span {
+ font-size: 15px;
+ line-height: 1;
+}
+.poster-card-corner-tl {
+ top: 10px;
+ left: 7px;
+}
+.poster-card-corner-br {
+ bottom: 10px;
+ right: 7px;
+ transform: rotate(180deg);
+}
+.poster-card-ornament {
+ width: 100%;
+ border: 1px solid rgba(185, 68, 111, 0.45);
+ border-radius: 8px;
+ padding: 8px 10px;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 6px;
+}
+.poster-filigree {
+ font: 700 9px/1 Georgia, serif;
+ letter-spacing: .32em;
+ color: rgba(185, 68, 111, 0.65);
+ padding-left: .32em;
+}
+.poster-qr {
+ width: 100%;
+ max-width: 215px;
+ aspect-ratio: 1;
+ background: #ffffff;
+ padding: 4px;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+}
+.poster-qr img {
+ display: block;
+ width: 100%;
+ height: 100%;
+ object-fit: contain;
+}
+
+.poster-instructions {
+ position: relative;
+ z-index: 1;
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+}
+.poster-instructions b {
+ font: 400 clamp(14px, 2.2vw, 17px)/1.1 var(--display);
+ letter-spacing: .02em;
+ color: #146fa9;
+}
+.poster-instructions p {
+ margin: 0;
+ font: 600 12px/1.35 var(--body);
+ color: #4f6070;
+}
+
+/* Streamlined Backup Code Ticket Stub (no extra bottom clutter) */
+.poster-backup-ticket {
+ position: relative;
+ z-index: 1;
+ width: 100%;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 14px;
+ padding: 11px 15px;
+ border-radius: 10px;
+ background: #fff3c7;
+ border: 2px dashed #131d2a;
+ text-align: left;
+}
+.poster-backup-label {
+ display: flex;
+ flex-direction: column;
+ gap: 2px;
+}
+.poster-backup-label span {
+ font: 900 10.5px/1.1 var(--body);
+ letter-spacing: .12em;
+ color: #b9446f;
+}
+.poster-backup-label small {
+ font: 600 11.5px/1.25 var(--body);
+ color: #3d4d5c;
+}
+.poster-backup-value {
+ flex: none;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ min-width: 112px;
+ padding: 7px 14px;
+ border-radius: 7px;
+ background: #ffffff;
+ border: 2px solid #131d2a;
+ box-shadow: 2px 2px 0 #131d2a;
+ font: 900 22px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+ letter-spacing: .18em;
+ padding-left: calc(14px + .18em);
+ color: #131d2a;
+}
+
 @media (max-height:650px) {
  .victory-joker { height:30dvh; }
  .victory-heading h1 { font-size:24px; }
@@ -1025,38 +1349,91 @@ button.team-admin-card { text-align: left; }
  .card-three { left:40%; top:37px; }.card-three i { font-size:11px; max-width:14px; }
  .card-heart { right:0; top:3px; }
  .scatter-pip,.scatter-dash { display:none; }
- .checkpoint-poster { padding:22px 18px; }
- .checkpoint-poster header h2 { font-size:22px; }
- .checkpoint-poster header>span { font-size:9px; margin-bottom:9px; }
- .poster-instructions b { font-size:12px; }
- .poster-instructions p { font-size:10px; }
- .checkpoint-poster footer strong { font-size:20px; }
+ .poster-masthead { padding: 14px 14px 12px 42px; }
+ .poster-starburst { width: 50px; height: 50px; }
+ .poster-club-badge { width: 34px; height: 34px; }
+ .poster-brand-kicker { font-size: 8.5px; }
+ .poster-brand-title { font-size: 16px; }
+ .poster-body { padding: 14px 14px 16px; gap: 9px; }
+ .poster-stage-head h2 { font-size: 18px; }
+ .poster-peek { width: 66px; }
+ .poster-playing-card { width: 84%; padding: 10px 30px; }
+ .poster-card-corner b { font-size: 11.5px; }
+ .poster-card-corner span { font-size: 13px; }
+ .poster-instructions b { font-size: 13px; }
+ .poster-instructions p { font-size: 10.5px; }
+ .poster-backup-ticket { padding: 9px 11px; gap: 10px; }
+ .poster-backup-value { font-size: 18px; min-width: 92px; padding: 6px 10px; }
 }
 @media print {
  @page { size:A4 portrait; margin:10mm; }
  .print-only-sheet { margin:0!important; padding:0!important; }
- .printed-checkpoint { display:block!important; width:190mm!important; height:277mm!important; min-height:0!important; margin:0!important; padding:0!important; border:0!important; background:white!important; break-after:page; page-break-after:always; break-inside:avoid; }
+ .printed-checkpoint {
+  display:block!important;
+  width:190mm!important;
+  height:277mm!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:white!important;
+  break-after:page;
+  page-break-after:always;
+  break-inside:avoid;
+ }
  .printed-checkpoint:last-of-type { break-after:auto; page-break-after:auto; }
- .printed-checkpoint .checkpoint-poster { box-sizing:border-box; width:190mm; height:277mm; max-width:none; aspect-ratio:auto; margin:0; padding:14mm 13mm; border:1.2mm solid #152d44; box-shadow:none; }
- .printed-checkpoint .poster-qr { width:112mm; height:112mm; padding:5mm; border:.5mm solid #152d44; margin:7mm 0; }
- .printed-checkpoint .poster-qr img { width:100%; height:100%; }
- .printed-checkpoint .checkpoint-poster header>span { font-size:13pt; margin-bottom:6mm; }
- .printed-checkpoint .checkpoint-poster header>b { font-size:16pt; padding:3mm 6mm; }
- .printed-checkpoint .checkpoint-poster header h2 { font:400 25pt/1.1 var(--display); margin:6mm 0 3mm; }
- .printed-checkpoint .checkpoint-poster header p { font-size:13pt; }
- .printed-checkpoint .poster-instructions b { font-size:19pt; }
- .printed-checkpoint .poster-instructions p { font-size:12pt; margin:3mm 0 5mm; }
- .printed-checkpoint .checkpoint-poster footer span { font-size:10pt; }
- .printed-checkpoint .checkpoint-poster footer strong { font-size:27pt; letter-spacing:2mm; }
+ .printed-checkpoint .checkpoint-poster {
+  box-sizing: border-box;
+  width: 190mm;
+  height: 277mm;
+  max-width: none;
+  aspect-ratio: auto;
+  margin: 0;
+  border: 1mm solid #131d2a;
+  border-radius: 4mm;
+  box-shadow: none;
+  background-size: 10mm 10mm;
+ }
+ .printed-checkpoint .poster-masthead { padding: 8mm 10mm 7mm 24mm; }
+ .printed-checkpoint .poster-starburst { left: -4mm; top: -4mm; width: 26mm; height: 26mm; }
+ .printed-checkpoint .poster-brand-kicker { font-size: 10pt; }
+ .printed-checkpoint .poster-brand-title { font-size: 23pt; }
+ .printed-checkpoint .poster-club-badges { gap: 3mm; }
+ .printed-checkpoint .poster-club-badge { width: 17mm; height: 17mm; border-width: .7mm; }
+ .printed-checkpoint .poster-tricolor { height: 3.5mm; border-width: .7mm; }
+ .printed-checkpoint .poster-body { padding: 9mm 12mm 11mm; gap: 5mm; }
+ .printed-checkpoint .poster-sparkle-tr { top: 6mm; right: 8mm; width: 11mm; height: 11mm; }
+ .printed-checkpoint .poster-sparkle-bl { bottom: 38mm; left: 7mm; width: 9mm; height: 9mm; }
+ .printed-checkpoint .poster-stage-pill { font-size: 12pt; padding: 2.5mm 6mm; border-width: .7mm; }
+ .printed-checkpoint .poster-stage-pill em { font-size: 14pt; }
+ .printed-checkpoint .poster-stage-head h2 { font-size: 27pt; }
+ .printed-checkpoint .poster-peek { width: 38mm; }
+ .printed-checkpoint .poster-playing-card {
+  width: 132mm;
+  padding: 6mm 15mm;
+  border-width: 1mm;
+  border-radius: 5mm;
+  box-shadow: 2.5mm 2.5mm 0 #146fa9;
+ }
+ .printed-checkpoint .poster-card-corner { width: 11mm; }
+ .printed-checkpoint .poster-card-corner-tl { top: 4.5mm; left: 2.5mm; }
+ .printed-checkpoint .poster-card-corner-br { bottom: 4.5mm; right: 2.5mm; }
+ .printed-checkpoint .poster-card-corner b { font-size: 14pt; }
+ .printed-checkpoint .poster-card-corner span { font-size: 16pt; }
+ .printed-checkpoint .poster-card-ornament { padding: 3.5mm 4mm; gap: 2.5mm; border-radius: 3mm; }
+ .printed-checkpoint .poster-filigree { font-size: 9pt; }
+ .printed-checkpoint .poster-qr { max-width: 96mm; width: 96mm; height: 96mm; padding: 1.5mm; }
+ .printed-checkpoint .poster-instructions b { font-size: 17pt; }
+ .printed-checkpoint .poster-instructions p { font-size: 11pt; }
+ .printed-checkpoint .poster-backup-ticket { padding: 5mm 7mm; border-width: .7mm; border-radius: 4mm; }
+ .printed-checkpoint .poster-backup-label span { font-size: 10.5pt; }
+ .printed-checkpoint .poster-backup-label small { font-size: 11pt; }
+ .printed-checkpoint .poster-backup-value { font-size: 24pt; min-width: 48mm; padding: 3mm 6mm; border-width: .7mm; }
+ .admin-shell:has(.print-only-sheet)>:not(.print-only-sheet) { display:none!important; }
+ .admin-shell:has(.print-only-sheet) { background:white!important; }
  .victory-reworked> :not(.victory-certificate) { display:none!important; }
  .victory-reworked .victory-certificate { display:block!important; max-width:170mm; width:100%; margin:10mm auto!important; }
  .victory-reworked { display:block; height:auto; }
-}
-.checkpoint-poster { padding:clamp(22px,3vw,36px); }
-@media print {
- .admin-shell:has(.print-only-sheet)>:not(.print-only-sheet) { display:none!important; }
- .admin-shell:has(.print-only-sheet) { background:white!important; }
- .printed-checkpoint .checkpoint-poster { padding:14mm 13mm; }
  .hunt-app .hunt-main-game .victory-reworked { height:auto; }
 }
 
@@ -3638,11 +4015,11 @@ html[data-theme='dark'] .delete-team-dialog p:not(.hunt-label):not(.hunt-error) 
  color: #b7c9db;
 }
 
-/* Keep printed checkpoint posters crisp black-on-white even in Dark Mode */
+/* Keep printed checkpoint posters crisp archival cream & black-on-white QR even in Dark Mode */
 .admin-shell[data-theme='dark'] .poster,
 .admin-shell[data-theme='dark'] .checkpoint-poster {
- background: #ffffff;
- color: var(--ink);
+ background-color: #fffaf0;
+ color: #131d2a;
 }
 @media print {
  .admin-shell[data-theme='dark'] {

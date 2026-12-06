@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { readJson,action,db,assertDb,adminAuth,audit,unseal,seal,hashAnswer,
- hashCheckpoint,newCheckpoint,code,ensureTestStages,ApiError,json } from '@/lib/server';
+ hashCheckpoint,newCheckpoint,newBackupCode,ensureTestStages,ApiError,json } from '@/lib/server';
 
 const base=z.object({
  title:z.string().trim().min(2).max(65),
@@ -44,7 +44,7 @@ export const POST=action(async(r:NextRequest)=>{
   await audit(admin,'reorder_stages');
  } else if(verb==='create'){
   const v=base.extend({answer:z.string().trim().min(1).max(150)}).parse(body.stage);
-  const qr=newCheckpoint(),backup=code(8);
+  const qr=newCheckpoint(),backup=newBackupCode();
   const {error}=await db.from('stages').insert({
    position:v.position,title:v.title,suit:v.suit,location_label:v.locationLabel,
    clue:v.clue,hint:v.hint,question:v.question,
@@ -70,7 +70,7 @@ export const POST=action(async(r:NextRequest)=>{
    assertDb(error);await audit(admin,'update_stage',{stage_id:id});
   }
   if(verb==='rotateQr'||verb==='rotateBackup'){
-   const qr=verb==='rotateQr',value=qr?newCheckpoint():code(8);
+   const qr=verb==='rotateQr',value=qr?newCheckpoint():newBackupCode();
    const {error}=await db.from('stages').update(qr?
     {qr_hash:hashCheckpoint(value),qr_ciphertext:seal(value)}:
     {backup_hash:hashCheckpoint(value),backup_ciphertext:seal(value)}

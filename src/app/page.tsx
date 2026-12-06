@@ -532,7 +532,7 @@ export default function Home(){
           {scanned&&!qrStageMatch&&<p className="error-note">This QR belongs to another stage. Follow your current clue to find the right spot.</p>}
           <div className="or-divider">OR USE THE BACKUP CODE</div>
           <form onSubmit={e=>{e.preventDefault();void verify(codeInput,'backup');}} className={'code-row'+(shakeTarget==='code'?' input-shake':'')}>
-           <input value={codeInput} onChange={e=>setCodeInput(e.target.value)} placeholder="8-character backup code" maxLength={20} aria-label="Checkpoint backup code"/>
+           <input value={codeInput} onChange={e=>setCodeInput(e.target.value)} placeholder="4-character backup code (e.g. K7#Q)" maxLength={20} aria-label="Checkpoint backup code"/>
            <button className="btn btn-blue" disabled={working||!codeInput.trim()}>Verify <ArrowRight size={17}/></button>
           </form>
          </>}

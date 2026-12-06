@@ -13,8 +13,12 @@ const seal=s=>{
  const ciphertext=Buffer.concat([c.update(s,'utf8'),c.final()]);
  return Buffer.concat([iv,c.getAuthTag(),ciphertext]).toString('base64');
 };
-const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const backup=()=>[...randomBytes(8)].map(b=>alphabet[b%alphabet.length]).join('');
+const backup=()=>{
+ const l='ABCDEFGHJKLMNPQRSTUVWXYZ',d='23456789',y='@#$%&*!?',all=l+d+y,b=randomBytes(8);
+ const c=[l[b[0]%l.length],d[b[1]%d.length],y[b[2]%y.length],all[b[3]%all.length]];
+ for(let i=3;i>0;i--){const j=b[4+i]%(i+1);[c[i],c[j]]=[c[j],c[i]];}
+ return c.join('');
+};
 const samples=[
  {
   title:'The Whispering Card',suit:'♠',location:'[Campus Location 1 — edit in Admin]',
