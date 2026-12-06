@@ -71,8 +71,8 @@ export function JokerLoader({ label = 'DEALING THE DECK…' }: { label?: string 
  </div>;
 }
 
-export function HuntStory({ joined, count, onJoin, onOverlay }: {
- joined: boolean; count: number; onJoin: () => void; onOverlay: (overlay: HuntOverlay) => void;
+export function HuntStory({ joined, count, showFlipHint = false, onJoin, onOverlay }: {
+ joined: boolean; count: number; showFlipHint?: boolean; onJoin: () => void; onOverlay: (overlay: HuntOverlay) => void;
 }) {
  const [flipped, setFlipped] = useState(false);
  return <section className="hunt-story hunt-grid">
@@ -99,7 +99,7 @@ export function HuntStory({ joined, count, onJoin, onOverlay }: {
        </span>
       </button>
      </div>
-     <span className="deck-flip-hint" aria-hidden="true">{flipped ? 'TAP TO TURN BACK' : 'TAP JOKER TO FLIP'}</span>
+     {showFlipHint && <span className="deck-flip-hint" aria-hidden="true">{flipped ? 'TAP TO TURN BACK' : 'TAP JOKER TO FLIP'}</span>}
     </div>
    </div>
    <div className="story-actions story-stagger-3">

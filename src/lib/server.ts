@@ -184,18 +184,19 @@ const TEST_STAGES = [
  },
  {
   id:'10000000-0000-4000-8000-000000000005',position:5,title:'The Final Key',suit:'★',
-  location:'Debate Club Room',
-  clue:'One last checkpoint stands between your crew and the Joker. Finish the final riddle to claim the crown.',
-  hint:'You are probably looking at one right now.',
+  location:'Security Office (Under Plant)',
+  clue:'[ELDERGLYPH:SECURITY OFFICE UNDER PLANT]',
+  hint:'Decode the Elderglyph runes to find where the final QR is hidden.',
   question:'I have keys but no locks, space but no rooms, and Enter but no doorway. What am I?',
   answer:'KEYBOARD',backup:'P?6N'
  }
 ] as const;
 
 const ELDERGLYPH_STAGE4='[ELDERGLYPH:STAFF PARKING NUMBER 184]';
+const ELDERGLYPH_STAGE5='[ELDERGLYPH:SECURITY OFFICE UNDER PLANT]';
 
 export async function ensureTestStages() {
- const {data:existing,error}=await db.from('stages').select('id,title,question,backup_ciphertext');
+ const {data:existing,error}=await db.from('stages').select('id,position,title,clue,question,backup_ciphertext');
  assertDb(error);
  if(existing && existing.length>0) {
   for(const row of existing) {
@@ -210,6 +211,9 @@ export async function ensureTestStages() {
    const isSecretAlphabet=row.id==='10000000-0000-4000-8000-000000000003'||String(row.title||'').toLowerCase().includes('secret alphabet');
    if(isSecretAlphabet && typeof row.question==='string' && (row.question.includes('MRNHU')||row.question.includes('VWDII'))) {
     patch.question=ELDERGLYPH_STAGE4;
+   }
+   if((row.id==='10000000-0000-4000-8000-000000000005'||row.position===5) && typeof row.clue==='string' && row.clue.includes('One last checkpoint')) {
+    patch.clue=ELDERGLYPH_STAGE5;
    }
    if(Object.keys(patch).length>0) {
     const {error:upErr}=await db.from('stages').update(patch).eq('id',row.id);

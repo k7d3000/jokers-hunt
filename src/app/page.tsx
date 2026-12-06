@@ -397,7 +397,7 @@ export default function Home(){
  return <div className={'hunt-app hunt-app-' + targetView} data-theme={theme}>
   <HuntHeader onStory={() => setView('home')} onSettings={() => { sound.play('open'); setOverlay('settings'); }}/>
   <main key={view} className={'hunt-main hunt-main-' + view + ' page-' + pagePhase} style={{'--page-direction':pageDirection} as React.CSSProperties} aria-busy={pagePhase==='exit'}>
-  {view==='home'&&<HuntStory joined={!!game && !newCode} count={publicStageCount} onJoin={joinHunt} onOverlay={setOverlay}/>}
+  {view==='home'&&<HuntStory joined={!!game && !newCode} count={publicStageCount} showFlipHint={game?.stage?.position===5} onJoin={joinHunt} onOverlay={setOverlay}/>}
 
   {view==='register'&&<section className="hunt-join hunt-grid">
    <div className="join-frame">
@@ -518,7 +518,11 @@ export default function Home(){
          <button aria-pressed={huntPanel==='clue'} onClick={()=>{sound.play('click');setHuntPanel('clue');}}><Eye size={15}/> Find QR</button>
          <button aria-pressed={huntPanel==='checkpoint'} onClick={()=>{sound.play('click');setHuntPanel('checkpoint');}}><ScanLine size={15}/>{game.stage.checkpointVerified?'Enter code':'Scan QR'}</button>
         </div>
-        {huntPanel==='clue'&&<div key={'clue-'+game.stage.id} className="mission-clue checkpoint-view-enter"><div className="clue-box"><span><Eye size={17}/> CLUE TO FIND THE QR CODE</span><p>“{game.stage.clue}”</p></div>
+        {huntPanel==='clue'&&<div key={'clue-'+game.stage.id} className="mission-clue checkpoint-view-enter">
+         {(()=>{
+          const clueGlyph=parseElderglyph(game.stage.clue)||(game.stage.position===5?parseElderglyph('[ELDERGLYPH:SECURITY OFFICE UNDER PLANT]'):null);
+          return clueGlyph ? <ElderglyphBoard tokens={clueGlyph.tokens}/> : <div className="clue-box"><span><Eye size={17}/> CLUE TO FIND THE QR CODE</span><p>“{game.stage.clue}”</p></div>;
+         })()}
          <div className="mission-clue-actions"><button className="btn btn-blue" onClick={()=>{sound.play('click');setHuntPanel('checkpoint');}}>{game.stage.checkpointVerified?'Open code clue':'Found the spot? Scan QR'} <ArrowRight size={16}/></button></div>
         </div>}
         {huntPanel==='checkpoint'&&(!game.stage.checkpointVerified?<div key={'checkpoint-'+game.stage.id} className="checkpoint-area checkpoint-view-enter">

@@ -4238,6 +4238,13 @@ html[data-theme='dark'] .delete-team-dialog p:not(.hunt-label):not(.hunt-error) 
  gap: 8px;
  align-items: center;
 }
+.elderglyph-grid[data-count='4'] {
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ max-width: 390px;
+ width: 100%;
+ margin: 0 auto;
+ gap: 10px;
+}
 .elderglyph-tile {
  position: relative;
  aspect-ratio: 1;
@@ -4271,6 +4278,10 @@ html[data-theme='dark'] .delete-team-dialog p:not(.hunt-label):not(.hunt-error) 
  max-height: 56px;
  display: block;
 }
+.hunt-app .hunt-main-game .mission-clue {
+ overflow: hidden;
+ justify-content: space-between;
+}
 @media (max-width: 480px) {
  .elderglyph-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4279,15 +4290,25 @@ html[data-theme='dark'] .delete-team-dialog p:not(.hunt-label):not(.hunt-error) 
   margin: 0 auto;
   width: 100%;
  }
+ .elderglyph-grid[data-count='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 300px;
+  gap: 6px;
+ }
  .elderglyph-tile {
   aspect-ratio: 1.15;
   max-height: clamp(44px, 7.6dvh, 58px);
   padding: 4px;
  }
+ .elderglyph-grid[data-count='4'] .elderglyph-tile {
+  aspect-ratio: 1;
+  max-height: clamp(54px, 9.5dvh, 72px);
+ }
 }
 @media (max-height: 700px) {
  .hunt-app .hunt-main-game .challenge-panel,
- .hunt-app .hunt-main-game .checkpoint-area {
+ .hunt-app .hunt-main-game .checkpoint-area,
+ .hunt-app .hunt-main-game .mission-clue {
   padding: 8px 12px;
   gap: 6px;
  }

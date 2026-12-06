@@ -6,7 +6,7 @@ type RuneToken = {
  id: string;
 };
 
-const WORD_SIGILS = new Set(['STAFF', 'PARKING', 'NUMBER']);
+const WORD_SIGILS = new Set(['STAFF', 'PARKING', 'NUMBER', 'SECURITY', 'OFFICE', 'UNDER', 'PLANT']);
 const DIGITS = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
 
 export function parseElderglyph(question: string | null | undefined): {
@@ -78,6 +78,38 @@ function WordSigilSvg({ id }: { id: string }) {
       <path d="M38 19 V45" />
       <path d="M19 26 H45" />
       <path d="M19 38 H45" />
+     </>
+    )}
+    {id === 'SECURITY' && (
+     <>
+      <path d="M20 20 H44 V34 L32 47 L20 34 Z" />
+      <path d="M32 20 V47" />
+      <circle cx="26" cy="29" r="2.2" fill="#131d2a" stroke="none" />
+     </>
+    )}
+    {id === 'OFFICE' && (
+     <>
+      <rect x="19" y="21" width="26" height="22" />
+      <path d="M19 28 H45" />
+      <circle cx="26.5" cy="35.5" r="2.2" fill="#131d2a" stroke="none" />
+      <circle cx="37.5" cy="35.5" r="2.2" fill="#131d2a" stroke="none" />
+     </>
+    )}
+    {id === 'UNDER' && (
+     <>
+      <path d="M19 24 H45" />
+      <path d="M24 31 L32 40 L40 31" />
+      <circle cx="25.5" cy="42" r="2.1" fill="#131d2a" stroke="none" />
+      <circle cx="38.5" cy="42" r="2.1" fill="#131d2a" stroke="none" />
+     </>
+    )}
+    {id === 'PLANT' && (
+     <>
+      <path d="M23 34 H41 L38 46 H26 Z" />
+      <path d="M32 34 V23" />
+      <path d="M32 34 L22 25.5" />
+      <path d="M32 34 L42 25.5" />
+      <circle cx="32" cy="18.5" r="2.2" fill="#131d2a" stroke="none" />
      </>
     )}
    </g>
@@ -170,7 +202,7 @@ export function ElderglyphBoard({ tokens }: { tokens: RuneToken[] }) {
    <div className="elderglyph-head">
     <span className="elderglyph-pill">✦ ELDERGLYPH SCRIPT</span>
    </div>
-   <div className="elderglyph-grid">
+   <div className="elderglyph-grid" data-count={tokens.length}>
     {tokens.map((t, i) => (
      <div
       key={t.key}

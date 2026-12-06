@@ -648,12 +648,21 @@ export default function AdminPlayerPreview() {
 
                {huntPanel === 'clue' && (
                 <div key={'clue-' + currentStage.id} className="mission-clue checkpoint-view-enter">
-                 <div className="clue-box">
-                  <span>
-                   <Eye size={17} /> CLUE TO FIND THE QR CODE
-                  </span>
-                  <p>“{currentStage.clue}”</p>
-                 </div>
+                 {(() => {
+                  const clueGlyph =
+                   parseElderglyph(currentStage.clue) ||
+                   (stepIndex + 1 === 5 ? parseElderglyph('[ELDERGLYPH:SECURITY OFFICE UNDER PLANT]') : null);
+                  return clueGlyph ? (
+                   <ElderglyphBoard tokens={clueGlyph.tokens} />
+                  ) : (
+                   <div className="clue-box">
+                    <span>
+                     <Eye size={17} /> CLUE TO FIND THE QR CODE
+                    </span>
+                    <p>“{currentStage.clue}”</p>
+                   </div>
+                  );
+                 })()}
                  <div className="mission-clue-actions">
                   <button
                    className="btn btn-blue"

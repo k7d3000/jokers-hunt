@@ -24,7 +24,7 @@ function initial():Store{
   ['Three Is a Crowd','♥','Courtyard','Meet where the paths cross.','Count each pair once.','Three people shake hands with each other once. How many handshakes?','3'],
   ['The Secret Alphabet','♦','Student lounge','A secret is hiding where students unwind.','Use your Elderglyph decoder key.','[ELDERGLYPH:STAFF PARKING NUMBER 184]','JOKER'],
   ['A Matter of Suits','♣','Main hall','Find your next card at the heart of campus.','It is one of the two red suits.','Which red playing-card suit has a point at both top and bottom?','DIAMONDS'],
-  ['The Final Key','★','Club room','The Joker awaits where your crew belongs.','You use it to type.','What has keys but no locks, space but no rooms, and Enter but no doorway?','KEYBOARD']
+  ['The Final Key','★','Security Office (Under Plant)','[ELDERGLYPH:SECURITY OFFICE UNDER PLANT]','Decode the Elderglyph runes.','What has keys but no locks, space but no rooms, and Enter but no doorway?','KEYBOARD']
  ];
  const stages=samples.map(([title,suit,locationLabel,clue,hint,question,answer],i)=>({id:randomUUID(),position:i+1,title,suit,locationLabel,clue,hint,question,answer,qrToken:randomBytes(24).toString('base64url'),backupCode:newBackup(),staffOnly:false,enabled:true}));
  return {stages,teams:['Wild Cards','Royal Flush','The Aces'].map((name,i)=>({id:randomUUID(),name,leaderName:['Alex','Sam','Noor'][i],size:3,accessHash:accessHash(`JH-DEMO-000${i+1}-TEAM`),startedAt:now(),finishedAt:null,startedPauseSeconds:0,finishedPauseSeconds:0,progress:stages.slice(0,2-i).map(s=>({stageId:s.id,verified:true,done:true,hint:false}))})),sessions:{},paused:false,pausedAt:null,pausedTotalSeconds:0,helpPhone:'',audit:[]};
