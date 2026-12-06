@@ -171,7 +171,7 @@ const TEST_STAGES = [
   location:'Student Lounge',
   clue:'A coded diamond waits where players take a break between classes.',
   hint:'Shift every letter back by three places in the alphabet.',
-  question:'Decode the word MRNHU using a Caesar shift of three letters backwards. What word appears?',
+  question:'Shift each letter back 3 places in the alphabet:\nVWDII SDUNLQJ QXPEHU 184',
   answer:'JOKER',backup:'R!2X'
  },
  {
@@ -192,19 +192,27 @@ const TEST_STAGES = [
  }
 ] as const;
 
+const SECRET_ALPHABET_CIPHER='Shift each letter back 3 places in the alphabet:\nVWDII SDUNLQJ QXPEHU 184';
+
 export async function ensureTestStages() {
- const {data:existing,error}=await db.from('stages').select('id,backup_ciphertext');
+ const {data:existing,error}=await db.from('stages').select('id,title,question,backup_ciphertext');
  assertDb(error);
  if(existing && existing.length>0) {
   for(const row of existing) {
+   const patch:Record<string,unknown>={};
    let current='';
    try{ current=unseal(row.backup_ciphertext); }catch{}
    if(current.length!==4 || /^(TEST|DEMO)/i.test(current)) {
     const fresh=newBackupCode();
-    const {error:upErr}=await db.from('stages').update({
-     backup_hash:hashCheckpoint(fresh),
-     backup_ciphertext:seal(fresh)
-    }).eq('id',row.id);
+    patch.backup_hash=hashCheckpoint(fresh);
+    patch.backup_ciphertext=seal(fresh);
+   }
+   const isSecretAlphabet=row.id==='10000000-0000-4000-8000-000000000003'||String(row.title||'').toLowerCase().includes('secret alphabet');
+   if(isSecretAlphabet && typeof row.question==='string' && row.question.includes('MRNHU')) {
+    patch.question=SECRET_ALPHABET_CIPHER;
+   }
+   if(Object.keys(patch).length>0) {
+    const {error:upErr}=await db.from('stages').update(patch).eq('id',row.id);
     assertDb(upErr);
    }
   }

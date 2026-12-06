@@ -538,10 +538,17 @@ export default function Home(){
          </>}
          <p className="help-text"><HelpCircle size={17}/> Can&apos;t scan? Ask checkpoint staff or enter the backup code.</p>
         </div>:<div key={'challenge-'+game.stage.id} className="challenge-panel checkpoint-unlock-enter">
-         <div className="challenge-unlocked"><CheckCircle2 size={18}/> QR VERIFIED · FIND THE SECRET CODE</div>
+         <div className="challenge-unlocked"><CheckCircle2 size={16}/> QR VERIFIED · FIND THE SECRET CODE</div>
          <div className="after-qr-clue">
           <span className="eyebrow">CLUE TO FIND THE CODE</span>
-          <h3>{game.stage.question}</h3>
+          {(()=>{
+           const lines=(game.stage.question||'').split('\n').map(l=>l.trim()).filter(Boolean);
+           if(lines.length>1)return <>
+            <p className="after-qr-prompt">{lines[0]}</p>
+            <div className="after-qr-cipher">{lines.slice(1).join('\n')}</div>
+           </>;
+           return <h3 className="after-qr-text">{game.stage.question}</h3>;
+          })()}
          </div>
          <form onSubmit={e=>{e.preventDefault();void solve();}} className={'answer-row'+(shakeTarget==='answer'?' input-shake':'')}>
           <input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Enter the secret code…" aria-label="Secret code" maxLength={150} required/>
