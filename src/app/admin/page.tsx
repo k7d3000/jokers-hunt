@@ -149,6 +149,16 @@ export default function AdminPage(){
   try{await post('/api/admin/settings',{helpPhone});setNotice('Help number saved. Players will see it when they next open the hunt.');}
   catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
+ async function deleteAllTeams(){
+  if(teams.length===0)return;
+  if(!confirm(`Permanently delete ALL ${teams.length} registered team${teams.length===1?'':'s'}, their progress, and device sessions? Your stages and printed QR codes will NOT be touched.`))return;
+  setBusy(true);setNotice('');
+  try{
+   const res=await post('/api/admin/teams',{action:'deleteAllTeams',confirmName:'DELETE ALL',reason:'Organizer cleared all teams before event'});
+   chooseTeam('');await refresh();
+   setNotice(`Deleted ${res.deleted??teams.length} team${(res.deleted??teams.length)===1?'':'s'}. The leaderboard is now clean!`);
+  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+ }
  const chosen=stages.find(s=>s.id===qrStage);
  if(loading)return <JokerLoader label="SHUFFLING THE DECK…"/>;
  if(!authorized)return <div className="admin-login-screen" data-theme={theme}>
@@ -229,7 +239,10 @@ export default function AdminPage(){
    </div>}
    {tab==='teams'&&<div className="admin-body">
     <div className="admin-section-heading"><div><h2>TEAM COMMAND CENTER</h2><p>Leader details are private to organizers. Staff interventions are audited.</p></div>
-     <a className="btn btn-blue" href="/api/admin/export"><Download size={18}/> Export leaderboard CSV</a></div>
+     <div className="admin-heading-actions">
+      <a className="btn btn-blue" href="/api/admin/export"><Download size={18}/> Export leaderboard CSV</a>
+      <button type="button" className="btn danger-button" disabled={busy||teams.length===0} onClick={()=>void deleteAllTeams()}><Trash2 size={17}/> Delete all teams ({teams.length})</button>
+     </div></div>
     <div className="staff-panel support-settings"><h3>PLAYER HELP NUMBER</h3><p>Players can call this number for help, including lost rejoin codes. Only publish a number you want players to see.</p>
      <form className="staff-form" onSubmit={e=>{e.preventDefault();void saveHelpPhone();}}><label>CONTACT NUMBER<input type="tel" value={helpPhone} maxLength={30} onChange={e=>setHelpPhone(e.target.value)} placeholder="e.g. +968 1234 5678"/></label><button className="btn btn-blue" disabled={busy}><Save size={17}/> Save number</button></form>
     </div>

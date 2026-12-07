@@ -106,6 +106,8 @@ async function run(r:NextRequest):Promise<NextResponse>{
     if(r.method==='POST'){
      const verb=text('action');if(verb==='pause'||verb==='resume'){
       if(verb==='pause'&&!s.paused){s.paused=true;s.pausedAt=now();}else if(verb==='resume'&&s.paused){s.pausedTotalSeconds+=Math.round((Date.now()-+new Date(s.pausedAt!))/1000);s.paused=false;s.pausedAt=null;}log(verb);response=json({ok:true});
+     }else if(verb==='deleteAllTeams'){
+      const count=s.teams.length;s.teams=[];for(const [k,v]of Object.entries(s.sessions))if(v.teamId)delete s.sessions[k];log('delete_all_teams');response=json({ok:true,deleted:count});
      }else{
       const t=s.teams.find(t=>t.id===body.teamId);if(!t)fail(404,'Team not found.');
       if(verb==='prepareDelete'){const token=randomBytes(32).toString('base64url');s.sessions[hash(token)]={teamId:t!.id,expires:Date.now()+300000};response=json({confirmation:token});}

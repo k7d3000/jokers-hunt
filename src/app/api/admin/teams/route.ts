@@ -20,11 +20,24 @@ export const GET=action(async()=>{
 });
 export const POST=action(async(r:NextRequest)=>{
  const admin=await adminAuth(),v=z.object({
-  action:z.enum(['staffVerify','unblock','pause','resume','prepareDelete','deleteTeam','resetAccess']),
+  action:z.enum(['staffVerify','unblock','pause','resume','prepareDelete','deleteTeam','deleteAllTeams','resetAccess']),
   teamId:z.string().uuid().optional(),stageId:z.string().uuid().optional(),
   reason:z.string().trim().max(400).optional(),
   confirmName:z.string().max(45).optional(),confirmation:z.string().max(256).optional()
  }).parse(await readJson(r));
+ if(v.action==='deleteAllTeams'){
+  await limit(r,'admin-team-sensitive',20,900,admin);
+  if(v.confirmName!=='DELETE ALL') throw new ApiError(400,'Confirmation required to delete all teams.');
+  const {data:allTeams,error:selErr}=await db.from('teams').select('id');
+  assertDb(selErr);
+  const count=allTeams?.length||0;
+  if(count>0){
+   const {error:delErr}=await db.from('teams').delete().in('id',allTeams!.map(t=>t.id));
+   assertDb(delErr);
+  }
+  await audit(admin,'delete_all_teams',{reason:v.reason||`Cleared ${count} teams`});
+  return json({ok:true,deleted:count});
+ }
  if(['prepareDelete','deleteTeam','resetAccess'].includes(v.action)){
   await limit(r,'admin-team-sensitive',20,900,admin);
   if(!v.teamId) throw new ApiError(400,'Choose a team.');
