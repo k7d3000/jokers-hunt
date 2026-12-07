@@ -231,10 +231,18 @@ export default function Home(){
   }
  },[view]);
  useEffect(()=>{
-  const qs=new URLSearchParams(window.location.search);
-  if(qs.get('checkpoint')){setScanned(qs.get('checkpoint')||'');setView('game');
-   const st=qs.get('stage');if(st)sessionStorage.setItem('qr-stage',st);
-   window.history.replaceState(null,'',window.location.pathname);}
+  try{
+   const qs=new URLSearchParams(window.location.search);
+   const cp=qs.get('checkpoint');
+   if(cp){
+    setScanned(cp);
+    updateView('game');setTargetView('game');setPagePhase('enter');
+    const st=qs.get('stage');
+    if(st)sessionStorageSetSafe('qr-stage',st);
+    else sessionStorageRemoveSafe('qr-stage');
+    window.history.replaceState(null,'',window.location.pathname);
+   }
+  }catch{}
  },[]);
  useEffect(()=>{setAnswer('');setCodeInput('');setHuntPanel('clue');},[game?.stage?.id]);
  useEffect(()=>{if(scanned)setHuntPanel('checkpoint');},[scanned]);
@@ -274,14 +282,14 @@ export default function Home(){
   setWorking(true);setNotice('');
   try{
    const data=await send('/api/checkpoint',{stageId:current.id,value,method});
-   await refresh();sound.play('verify');setNotice(data.message);setScanned('');setCodeInput('');sessionStorage.removeItem('qr-stage');
+   await refresh();sound.play('verify');setNotice(data.message);setScanned('');setCodeInput('');sessionStorageRemoveSafe('qr-stage');
   }catch(e){sound.play('error');setNotice((e as Error).message);if(method==='backup')triggerShake('code');}
   finally{setWorking(false);}
  },[game?.stage,refresh]);
  const onScan=useCallback((qr:string)=>{
   setScanning(false);setScanned(qr);
-  try{const url=new URL(qr);const id=url.searchParams.get('stage');if(id)sessionStorage.setItem('qr-stage',id);else sessionStorage.removeItem('qr-stage');}
-  catch{sessionStorage.removeItem('qr-stage');}
+  try{const url=new URL(qr);const id=url.searchParams.get('stage');if(id)sessionStorageSetSafe('qr-stage',id);else sessionStorageRemoveSafe('qr-stage');}
+  catch{sessionStorageRemoveSafe('qr-stage');}
  },[]);
  async function solve(){
   if(!game?.stage)return;
@@ -677,4 +685,12 @@ export default function Home(){
 function sessionStorageSafe(key:string){
  if(typeof window==='undefined')return '';
  try{return window.sessionStorage.getItem(key)||'';}catch{return '';}
+}
+function sessionStorageSetSafe(key:string,value:string){
+ if(typeof window==='undefined')return;
+ try{window.sessionStorage.setItem(key,value);}catch{}
+}
+function sessionStorageRemoveSafe(key:string){
+ if(typeof window==='undefined')return;
+ try{window.sessionStorage.removeItem(key);}catch{}
 }
