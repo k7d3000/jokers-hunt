@@ -3,7 +3,7 @@
 import { useState,useEffect,useCallback } from 'react';
 import {
  ArrowLeft,ArrowRight,ChevronDown,ChevronUp,Copy,Download,Edit3,Eye,
- Lock,LogOut,Moon,Pause,Play,Plus,Printer,RefreshCw,Save,ShieldCheck,
+ Lock,LogOut,Moon,Pause,Play,Plus,Printer,QrCode,RefreshCw,Save,ShieldCheck,
  Sparkles,Sun,Trash2,Users,X,Check,Trophy,RotateCw
 } from 'lucide-react';
 import CheckpointPoster from '@/components/CheckpointPoster';
@@ -199,6 +199,7 @@ export default function AdminPage(){
   <header className="admin-header"><a href="/" className="admin-brand"><HuntMark/><span>JOKER&apos;S <b>HUNT</b></span><small>CONTROL ROOM</small></a>
    <div className="admin-nav">
     <a className="preview-open-link" href="/admin/preview"><Eye size={16}/><span>Player preview</span></a>
+    <a className="promo-open-link" href="/admin/display" target="_blank" rel="noopener noreferrer"><QrCode size={16}/><span>Join QR screen</span></a>
     <a className="screen-open-link" href="/admin/screen" target="_blank" rel="noopener noreferrer"><Trophy size={16}/><span>Live screen</span></a>
     <button type="button" className="admin-theme-btn" onClick={toggleTheme} aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'}>
      {theme==='dark'?<><Sun size={16} aria-hidden/><span>Light</span></>:<><Moon size={16} aria-hidden/><span>Dark</span></>}
