@@ -71,7 +71,7 @@ export function JokerLoader({ label = 'DEALING THE DECK…' }: { label?: string 
  </div>;
 }
 
-export function HuntStory({ joined, count, showFlipHint = false, huntOpen = true, openLabel = '11:00 AM', onJoin, onOverlay }: {
+export function HuntStory({ joined, count, showFlipHint = false, huntOpen = true, openLabel = '12:00 PM', onJoin, onOverlay }: {
  joined: boolean; count: number; showFlipHint?: boolean; huntOpen?: boolean; openLabel?: string; onJoin: () => void; onOverlay: (overlay: HuntOverlay) => void;
 }) {
  const [flipped, setFlipped] = useState(false);
