@@ -5,6 +5,7 @@ import { NextRequest,NextResponse } from 'next/server';
 import { z } from 'zod';
 import path from 'node:path';
 import { captainPhoneSchema } from './team-input';
+import { getHuntOpenAtIso, isHuntOpen, HUNT_OPEN_LABEL } from './launch';
 
 type Stage={id:string;position:number;title:string;suit:string;locationLabel:string;clue:string;hint:string;question:string;answer:string;qrToken:string;backupCode:string;staffOnly:boolean;enabled:boolean};
 type Progress={stageId:string;verified:boolean;done:boolean;hint:boolean};
@@ -53,7 +54,8 @@ async function run(r:NextRequest):Promise<NextResponse>{
   const current=(t:Team)=>ss().find(v=>!t.progress.some(p=>p.stageId===v.id&&p.done));
   const progress=(t:Team,id:string)=>{let p=t.progress.find(v=>v.stageId===id);if(!p){p={stageId:id,verified:false,done:false,hint:false};t.progress.push(p);}return p;};
   const complete=(t:Team,id:string)=>{const p=progress(t,id);p.verified=true;p.done=true;if(!current(t)){t.finishedAt=now();t.finishedPauseSeconds=s.pausedTotalSeconds;}};
-  const active=()=>{if(s.paused)fail(423,'The hunt is paused.');};
+  const huntOpenAt=getHuntOpenAtIso(),huntOpen=isHuntOpen(Date.now(),huntOpenAt);
+  const active=()=>{if(!huntOpen)fail(423,`Registration is open now! The hunt automatically unlocks at ${HUNT_OPEN_LABEL}.`);if(s.paused)fail(423,'The hunt is paused.');};
   const loginCookie=(name:string,data:{teamId?:string;admin?:boolean})=>{const token=randomBytes(32).toString('base64url');s.sessions[hash(token)]={...data,expires:Date.now()+8*3600000};const res=json({ok:true});res.cookies.set(name,token,{httpOnly:true,sameSite:'lax',path:'/',maxAge:8*3600});return res;};
   const clear=(name:string)=>{const token=r.cookies.get(name)?.value;if(token)delete s.sessions[hash(token)];const res=json({ok:true});res.cookies.delete(name);return res;};
   let body:Record<string,unknown>={};
@@ -64,7 +66,7 @@ async function run(r:NextRequest):Promise<NextResponse>{
   }
   const text=(name:string,min=1,max=400)=>z.string().trim().min(min).max(max).parse(body[name]);
   const rankings=()=>s.teams.map(t=>{const count=ss().filter(v=>t.progress.some(p=>p.stageId===v.id&&p.done)).length;return {name:t.name,stages:count,total:ss().length,finished:!!t.finishedAt&&count===ss().length,elapsedSeconds:t.finishedAt&&t.startedAt?Math.max(0,Math.round((+new Date(t.finishedAt)-+new Date(t.startedAt))/1000-t.finishedPauseSeconds+t.startedPauseSeconds)):null};}).sort((a,b)=>b.stages-a.stages||(a.elapsedSeconds??Infinity)-(b.elapsedSeconds??Infinity)||a.name.localeCompare(b.name)).map((t,i)=>({...t,rank:i+1}));
-  if(route==='config')response=json({totalStages:ss().length,helpPhone:s.helpPhone});
+  if(route==='config')response=json({totalStages:ss().length,helpPhone:s.helpPhone,huntOpenAt,huntOpen,serverNow:now()});
   else if(route==='leaderboard')response=json({rows:rankings()});
   else if(route==='admin/session'){
    if(r.method==='POST'){
@@ -85,7 +87,7 @@ async function run(r:NextRequest):Promise<NextResponse>{
    response=loginCookie('joker_team',{teamId:t!.id});
   }else if(route==='state'){
    const t=teamAuth(),stage=current(t),p=stage?progress(t,stage.id):null;
-   response=json({team:{name:t.name,leaderName:t.leaderName,memberNames:t.memberNames?.length?t.memberNames:[t.leaderName],startedAt:t.startedAt,startedPauseSeconds:t.startedPauseSeconds,finishedAt:t.finishedAt},paused:s.paused,pausedAt:s.pausedAt,pausedTotalSeconds:s.pausedTotalSeconds,total:ss().length,notStarted:!t.startedAt,completed:ss().filter(v=>t.progress.some(p=>p.stageId===v.id&&p.done)).map((v)=>({id:v.id,title:v.title,suit:v.suit,position:ss().findIndex(x=>x.id===v.id)+1})),stage:t.startedAt&&stage?{id:stage.id,position:ss().findIndex(v=>v.id===stage.id)+1,title:stage.title,suit:stage.suit,clue:stage.clue,staffOnly:stage.staffOnly,checkpointVerified:!!p?.verified,hintUsed:!!p?.hint,question:p?.verified?stage.question:null}:null});
+   response=json({team:{name:t.name,leaderName:t.leaderName,memberNames:t.memberNames?.length?t.memberNames:[t.leaderName],startedAt:t.startedAt,startedPauseSeconds:t.startedPauseSeconds,finishedAt:t.finishedAt},paused:s.paused,pausedAt:s.pausedAt,pausedTotalSeconds:s.pausedTotalSeconds,total:ss().length,huntOpenAt,huntOpen,serverNow:now(),notStarted:!t.startedAt,completed:ss().filter(v=>t.progress.some(p=>p.stageId===v.id&&p.done)).map((v)=>({id:v.id,title:v.title,suit:v.suit,position:ss().findIndex(x=>x.id===v.id)+1})),stage:huntOpen&&t.startedAt&&stage?{id:stage.id,position:ss().findIndex(v=>v.id===stage.id)+1,title:stage.title,suit:stage.suit,clue:stage.clue,staffOnly:stage.staffOnly,checkpointVerified:!!p?.verified,hintUsed:!!p?.hint,question:p?.verified?stage.question:null}:null});
   }else if(route==='team/start'){const t=teamAuth();active();if(!t.startedAt){t.startedAt=now();t.startedPauseSeconds=s.pausedTotalSeconds;}response=json({ok:true});}
   else if(['checkpoint','challenge','hint'].includes(route)){
    const t=teamAuth(),stage=current(t);if(!t.startedAt||!stage||stage.id!==body.stageId)fail(409,'Start your hunt and use your current stage.');

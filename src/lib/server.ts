@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { createHash, createHmac, createCipheriv, createDecipheriv, randomBytes, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { isHuntOpen, HUNT_OPEN_LABEL } from '@/lib/launch';
 
 function env(name:string) {
  const v=process.env[name];
@@ -146,6 +147,7 @@ export async function isAdminUniversalCode(input:string) {
  return isAdminSession();
 }
 export async function activeGame() {
+ if(!isHuntOpen()) throw new ApiError(423,`Registration is open now! The hunt automatically unlocks at ${HUNT_OPEN_LABEL}.`);
  const {data,error}=await db.from('game_settings').select('paused').eq('id',1).single();
  assertDb(error); if(data?.paused) throw new ApiError(423,'The Joker has paused the hunt. Check back shortly.');
 }

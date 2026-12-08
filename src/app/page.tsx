@@ -6,6 +6,7 @@ import {
  HelpCircle,LockKeyhole,LogOut,Minus,Plus,RefreshCw,ScanLine,ShieldCheck,Sparkles,Trophy,X
 } from 'lucide-react';
 import { captainPhoneSchema } from '@/lib/team-input';
+import { DEFAULT_HUNT_OPEN_AT, HUNT_OPEN_LABEL } from '@/lib/launch';
 import { downloadVictoryCard } from '@/lib/victory-card';
 import { sound } from '@/lib/sound';
 import QrScanner from '@/components/QrScanner';
@@ -20,6 +21,7 @@ type Stage={
 type Game={
  team:{name:string;leaderName?:string;memberNames?:string[];startedAt:string|null;startedPauseSeconds:number;finishedAt:string|null};
  paused:boolean;pausedAt:string|null;pausedTotalSeconds:number;
+ huntOpenAt?:string;huntOpen?:boolean;serverNow?:string;
  notStarted:boolean;total:number;
  completed:{id:string;title:string;suit:string;position:number}[];
  stage:Stage|null
@@ -83,6 +85,8 @@ export default function Home(){
  [loading,setLoading]=useState(true),[serverError,setServerError]=useState(''),
  [helpPhone,setHelpPhone]=useState(''),
  [publicStageCount,setPublicStageCount]=useState(5),
+ [huntOpenAt,setHuntOpenAt]=useState(DEFAULT_HUNT_OPEN_AT),
+ [clockOffset,setClockOffset]=useState(0),
  [ranks,setRanks]=useState<Rank[]>([]),[registerMode,setRegisterMode]=useState<'new'|'rejoin'>('new'),
  [name,setName]=useState(''),[leader,setLeader]=useState(''),[captainPhone,setCaptainPhone]=useState(''),[memberName,setMemberName]=useState(''),[size,setSize]=useState(3),
  [accessInput,setAccessInput]=useState(''),[newCode,setNewCode]=useState(''),
@@ -198,20 +202,39 @@ export default function Home(){
   if(res.status===401){setGame(null);setServerError('');setLoading(false);return;}
   const data=await res.json().catch(()=>({error:'Could not read the server response.'}));
   if(!res.ok){setServerError(data.error||'Backend unavailable.');setLoading(false);return;}
+  if(typeof data.huntOpenAt==='string')setHuntOpenAt(data.huntOpenAt);
+  if(typeof data.serverNow==='string'){const parsed=Date.parse(data.serverNow);if(!Number.isNaN(parsed))setClockOffset(parsed-Date.now());}
   setGame(data);setServerError('');setLoading(false);
  },[]);
  useEffect(()=>{void refresh();
-  fetch('/api/config').then(r=>r.json()).then(d=>{
+  fetch('/api/config',{cache:'no-store'}).then(r=>r.json()).then(d=>{
    if(typeof d.helpPhone==='string')setHelpPhone(d.helpPhone);
    if(typeof d.totalStages==='number'&&d.totalStages>0)setPublicStageCount(d.totalStages);
+   if(typeof d.huntOpenAt==='string')setHuntOpenAt(d.huntOpenAt);
+   if(typeof d.serverNow==='string'){const parsed=Date.parse(d.serverNow);if(!Number.isNaN(parsed))setClockOffset(parsed-Date.now());}
   }).catch(()=>{});
  },[refresh]);
+ const huntOpenAtMs=useMemo(()=>{const t=Date.parse(huntOpenAt);return Number.isNaN(t)?0:t;},[huntOpenAt]);
+ const effectiveNow=clock+clockOffset;
+ const secondsUntilOpen=Math.max(0,Math.ceil((huntOpenAtMs-effectiveNow)/1000));
+ const huntOpen=effectiveNow>=huntOpenAtMs;
+ const wasLockedRef=useRef(!huntOpen);
  useEffect(()=>{
-  if(view!=='game'||!game?.team.startedAt||game.team.finishedAt||game.paused)return;
+  const needsCountdown=!huntOpen;
+  const needsGameTimer=view==='game'&&!!game?.team.startedAt&&!game.team.finishedAt&&!game.paused;
+  if(!needsCountdown&&!needsGameTimer)return;
   setClock(Date.now());
   const timer=setInterval(()=>setClock(Date.now()),1000);
   return()=>clearInterval(timer);
- },[view,game?.team.startedAt,game?.team.finishedAt,game?.paused]);
+ },[huntOpen,view,game?.team.startedAt,game?.team.finishedAt,game?.paused]);
+ useEffect(()=>{
+  if(!huntOpen){wasLockedRef.current=true;return;}
+  if(wasLockedRef.current){
+   wasLockedRef.current=false;
+   const t=setTimeout(()=>{void refresh();},350);
+   return()=>clearTimeout(t);
+  }
+ },[huntOpen,refresh]);
  // Keep the pause state and organizer recovery decisions current on open game screens.
  useEffect(()=>{
   if(!game||view!=='game')return;
@@ -355,7 +378,7 @@ export default function Home(){
   new Date(game.team.startedAt).getTime())/1000
   -game.pausedTotalSeconds+game.team.startedPauseSeconds
  ):'00:00:00';
- const complete=!!game&&!game.notStarted&&!game.stage&&game.total>0;
+ const complete=!!game&&huntOpen&&!game.notStarted&&!game.stage&&game.total>0;
  const result=ranks.find(row=>row.name===game?.team.name&&row.finished);
  const crewMembers=useMemo(()=>{
   if(!game?.team)return [] as string[];
@@ -391,39 +414,39 @@ export default function Home(){
  const autoVerifiedRef=useRef('');
  useEffect(()=>{
   if(!scanned){autoVerifiedRef.current='';return;}
-  if(!game?.stage||game.stage.checkpointVerified||game.paused||working||!qrStageMatch)return;
+  if(!huntOpen||!game?.stage||game.stage.checkpointVerified||game.paused||working||!qrStageMatch)return;
   const key=`${game.stage.id}:${scanned}`;
   if(autoVerifiedRef.current===key)return;
   autoVerifiedRef.current=key;
   void verify(scanned,'qr');
- },[scanned,game?.stage,game?.paused,working,qrStageMatch,verify]);
+ },[scanned,huntOpen,game?.stage,game?.paused,working,qrStageMatch,verify]);
  const collection=useMemo(()=>Array.from({length:game?.total||5},(_,i)=>{
   const collected=game?.completed.find(s=>s.position===i+1);
-  const active=game?.stage?.position===i+1;
+  const active=huntOpen&&game?.stage?.position===i+1;
   return {index:i,done:!!collected,active,suit:collected?.suit||(active?game?.stage?.suit:suits[i%suits.length])||'★'};
- }),[game]);
+ }),[game,huntOpen]);
  return <div className={'hunt-app hunt-app-' + targetView} data-theme={theme}>
   <HuntHeader onStory={() => setView('home')} onSettings={() => { sound.play('open'); setOverlay('settings'); }}/>
   <main key={view} className={'hunt-main hunt-main-' + view + ' page-' + pagePhase} style={{'--page-direction':pageDirection} as React.CSSProperties} aria-busy={pagePhase==='exit'}>
-  {view==='home'&&<HuntStory joined={!!game && !newCode} count={publicStageCount} showFlipHint={game?.stage?.position===5} onJoin={joinHunt} onOverlay={setOverlay}/>}
+  {view==='home'&&<HuntStory joined={!!game && !newCode} count={publicStageCount} showFlipHint={huntOpen && game?.stage?.position===5} huntOpen={huntOpen} openLabel={HUNT_OPEN_LABEL} onJoin={joinHunt} onOverlay={setOverlay}/>}
 
   {view==='register'&&<section className="hunt-join hunt-grid">
    <div className="join-frame">
     <div className="join-heading">
-     <p className="hunt-label"><span aria-hidden>♠︎</span> PLAY YOUR HAND</p>
+     <p className="hunt-label"><span aria-hidden>♠︎</span> {!huntOpen ? `REGISTRATION OPEN · HUNT STARTS ${HUNT_OPEN_LABEL}` : 'PLAY YOUR HAND'}</p>
      <h1>EVERY GREAT HUNT<br/>STARTS WITH A <em>TEAM.</em></h1>
     </div>
     <div className="join-card">
      {newCode ? <div key="join-success" className="join-success checkpoint-view-enter">
-      <p className="hunt-label"><span aria-hidden>★︎</span> YOU&apos;RE IN THE GAME</p>
+      <p className="hunt-label"><span aria-hidden>★︎</span> {!huntOpen ? `REGISTERED · HUNT OPENS ${HUNT_OPEN_LABEL}` : "YOU'RE IN THE GAME"}</p>
       <h2>{game?.team.name || name.trim()}</h2>
-      <p>{size} players. Share this code with your teammates. Each person joins with their own name or username.</p>
+      <p>{size} players. Share this code with your teammates. Each person joins with their own name or username.{!huntOpen ? ` The hunt automatically unlocks at ${HUNT_OPEN_LABEL}.` : ''}</p>
       <div className="join-code"><strong>{newCode}</strong><button type="button" onClick={() => void copyCode()}>
        {copied ? <Check size={16} aria-hidden/> : <Copy size={16} aria-hidden/>}{copied ? 'COPIED' : 'COPY'}
       </button></div>
       {formError && <p className="hunt-error" role="alert">{formError}</p>}
       <button className="hunt-button hunt-yellow" onClick={() => { setNewCode(''); setView('game'); }}>
-       CONTINUE TO MY HUNT <ArrowRight size={18} aria-hidden/>
+       {!huntOpen ? 'OPEN TEAM LOBBY' : 'CONTINUE TO MY HUNT'} <ArrowRight size={18} aria-hidden/>
       </button>
       <button className="hunt-button hunt-outline" onClick={() => setView('leaderboard')}>SEE THE LEADERBOARD <Trophy size={17} aria-hidden/></button>
       <button className="join-reset" disabled={working} onClick={() => void resetRegistration()}>Start over with a new team</button>
@@ -511,6 +534,19 @@ export default function Home(){
          <span>{c.done?'FOUND':c.active?'IN PLAY':'LOCKED'}</span>
         </div>)}</div>
        </div>
+       {!huntOpen?<div className="start-panel launch-wait-panel checkpoint-stage-enter">
+        <span className="eyebrow dark-kicker">★ REGISTRATION CONFIRMED · OPENS {HUNT_OPEN_LABEL}</span>
+        <h2>YOU&apos;RE IN THE DECK.</h2>
+        <p>Registration is open now. The hunt unlocks automatically at {HUNT_OPEN_LABEL} — stay right here and your Start button will activate as soon as the countdown hits zero.</p>
+        <div className="launch-countdown" role="timer" aria-live="off">
+         <span>HUNT STARTS IN</span>
+         <strong>{duration(secondsUntilOpen)}</strong>
+         <small>AUTOMATICALLY UNLOCKS AT {HUNT_OPEN_LABEL}</small>
+        </div>
+        <button className="btn btn-yellow" disabled>
+         <LockKeyhole size={18}/> Hunt unlocks at {HUNT_OPEN_LABEL}
+        </button>
+       </div>:<>
        {game.notStarted&&<div className="start-panel checkpoint-stage-enter">
         <span className="eyebrow dark-kicker">★ YOUR DECK IS READY</span>
         <h2>READY TO START THE CLOCK?</h2>
@@ -568,6 +604,7 @@ export default function Home(){
          </form>
         </div>)}
        </div>}
+       </>}
       </div>
       <button className="text-link logout-link" onClick={()=>void logout()}><LogOut size={15}/> Switch team / leave device</button>
      </div>

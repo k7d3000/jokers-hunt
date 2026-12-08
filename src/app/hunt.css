@@ -4851,3 +4851,62 @@ html[data-theme='dark'] .delete-team-dialog p:not(.hunt-label):not(.hunt-error) 
  }
 }
 
+/* Pre-launch registration waiting lobby & live countdown */
+.hunt-app .hunt-main-game .launch-wait-panel {
+ display: flex;
+ flex-direction: column;
+ gap: 14px;
+ padding: 24px 20px;
+}
+.hunt-app .hunt-main-game .launch-wait-panel h2 {
+ margin: 0;
+}
+.hunt-app .hunt-main-game .launch-wait-panel p {
+ margin: 0;
+ line-height: 1.55;
+}
+.launch-countdown {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ padding: 18px 16px;
+ border-radius: 10px;
+ background: #f8f1e1;
+ border: 2px solid var(--ink);
+ box-shadow: 4px 4px 0 rgba(19, 29, 42, 0.22);
+ text-align: center;
+}
+.launch-countdown span {
+ font: 900 10.5px/1.2 var(--body);
+ letter-spacing: .16em;
+ color: var(--blue);
+}
+.launch-countdown strong {
+ font: 900 clamp(30px, 8vw, 44px)/1.05 ui-monospace, SFMono-Regular, Consolas, monospace;
+ font-variant-numeric: tabular-nums;
+ letter-spacing: .04em;
+ color: var(--ink);
+}
+.launch-countdown small {
+ font: 800 11px/1.3 var(--body);
+ letter-spacing: .1em;
+ color: var(--pink-text);
+}
+.hunt-app[data-theme='dark'] .launch-countdown {
+ background: rgba(255, 213, 47, 0.09);
+ border-color: rgba(255, 213, 47, 0.45);
+ box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+.hunt-app[data-theme='dark'] .launch-countdown span {
+ color: #ffd52f;
+}
+.hunt-app[data-theme='dark'] .launch-countdown strong {
+ color: #fff7e4;
+}
+.hunt-app[data-theme='dark'] .launch-countdown small {
+ color: #f28db2;
+}
+
+

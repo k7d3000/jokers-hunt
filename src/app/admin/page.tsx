@@ -11,6 +11,7 @@ import DeleteTeamDialog from '@/components/DeleteTeamDialog';
 import OrganizerFields from '@/components/OrganizerFields';
 import { HuntMark } from '@/components/HuntArtwork';
 import { JokerLoader, type HuntTheme } from '@/components/HuntIntro';
+import { DEFAULT_HUNT_OPEN_AT, HUNT_OPEN_LABEL } from '@/lib/launch';
 
 type Stage={
  id:string;position:number;title:string;suit:'♠'|'♥'|'♦'|'♣'|'★';
@@ -45,6 +46,16 @@ export default function AdminPage(){
  [qrData,setQrData]=useState(''),[printing,setPrinting]=useState(false);
  const [search,setSearch]=useState(''),[helpPhone,setHelpPhone]=useState(''),[deleteTeam,setDeleteTeam]=useState<Team|null>(null),[recoveryCode,setRecoveryCode]=useState('');
  const [theme,setThemeState]=useState<HuntTheme>('dark');
+ const [adminClock,setAdminClock]=useState(()=>Date.now());
+ const huntOpenAtMs=Date.parse(DEFAULT_HUNT_OPEN_AT);
+ const huntOpen=Number.isNaN(huntOpenAtMs)||adminClock>=huntOpenAtMs;
+ const secsToOpen=huntOpen?0:Math.max(0,Math.ceil((huntOpenAtMs-adminClock)/1000));
+ const openCountdown=`${String(Math.floor(secsToOpen/3600)).padStart(2,'0')}:${String(Math.floor(secsToOpen/60)%60).padStart(2,'0')}:${String(secsToOpen%60).padStart(2,'0')}`;
+ useEffect(()=>{
+  if(huntOpen)return;
+  const t=setInterval(()=>setAdminClock(Date.now()),1000);
+  return()=>clearInterval(t);
+ },[huntOpen]);
  useEffect(()=>{
   try{
    const saved=localStorage.getItem('jh-theme');
@@ -204,7 +215,7 @@ export default function AdminPage(){
     <div className="metric-card metric-blue"><span>ACTIVE STAGES</span><b>{stages.filter(s=>s.enabled).length}</b><small>in the deck</small></div>
     <div className="metric-card metric-yellow"><span>REGISTERED TEAMS</span><b>{teams.length}</b><small>ready to play</small></div>
     <div className="metric-card metric-pink"><span>FINISHED TEAMS</span><b>{teams.filter(t=>t.finishedAt).length}</b><small>Joker defeated</small></div>
-    <div className={`metric-card ${paused?'metric-paused':'metric-live'}`}><span>GAME STATUS</span><b className="status-text">{paused?'PAUSED':'LIVE'}</b><small>organizer controlled</small></div>
+    <div className={`metric-card ${paused?'metric-paused':huntOpen?'metric-live':'metric-yellow'}`}><span>GAME STATUS</span><b className="status-text">{paused?'PAUSED':huntOpen?'LIVE':'REG. ONLY'}</b><small>{paused?'organizer controlled':huntOpen?'organizer controlled':`auto-opens ${HUNT_OPEN_LABEL} · ${openCountdown}`}</small></div>
    </div>
    <div className="admin-tabs">
     <button className={tab==='stages'?'selected':''} aria-pressed={tab==='stages'} onClick={()=>setTab('stages')}><Edit3 size={17} aria-hidden/> Stage editor</button>

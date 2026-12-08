@@ -71,14 +71,14 @@ export function JokerLoader({ label = 'DEALING THE DECK…' }: { label?: string 
  </div>;
 }
 
-export function HuntStory({ joined, count, showFlipHint = false, onJoin, onOverlay }: {
- joined: boolean; count: number; showFlipHint?: boolean; onJoin: () => void; onOverlay: (overlay: HuntOverlay) => void;
+export function HuntStory({ joined, count, showFlipHint = false, huntOpen = true, openLabel = '11:00 AM', onJoin, onOverlay }: {
+ joined: boolean; count: number; showFlipHint?: boolean; huntOpen?: boolean; openLabel?: string; onJoin: () => void; onOverlay: (overlay: HuntOverlay) => void;
 }) {
  const [flipped, setFlipped] = useState(false);
  return <section className="hunt-story hunt-grid">
   <div className="story-frame">
    <div className="story-heading story-stagger-1">
-    <div className="story-eyebrow"><span className="live-dot" aria-hidden="true"/> LIVE CAMPUS HUNT · {count} CARDS</div>
+    <div className="story-eyebrow"><span className="live-dot" aria-hidden="true"/> {huntOpen ? `LIVE CAMPUS HUNT · ${count} CARDS` : `REGISTRATION OPEN · HUNT STARTS ${openLabel}`}</div>
     <h1>THE<br/>{' '}<em>JOKER&apos;S</em><br/>{' '}HUNT<span>.</span></h1>
    </div>
    <div className="story-deal story-stagger-2">
@@ -103,7 +103,7 @@ export function HuntStory({ joined, count, showFlipHint = false, onJoin, onOverl
     </div>
    </div>
    <div className="story-actions story-stagger-3">
-    <button className="hunt-button hunt-yellow story-cta" onClick={() => { sound.play('click'); onJoin(); }}>{joined ? 'CONTINUE MY HUNT' : 'START THE HUNT'} <ArrowRight size={19} aria-hidden/></button>
+    <button className="hunt-button hunt-yellow story-cta" onClick={() => { sound.play('click'); onJoin(); }}>{!huntOpen ? (joined ? 'OPEN TEAM LOBBY' : 'REGISTER YOUR TEAM') : (joined ? 'CONTINUE MY HUNT' : 'START THE HUNT')} <ArrowRight size={19} aria-hidden/></button>
     <div>
      <button className="hunt-button hunt-ghost" onClick={() => { sound.play('open'); onOverlay('rules'); }}><HelpCircle size={17} aria-hidden/> HOW TO PLAY</button>
      <button className="hunt-button hunt-ghost" onClick={() => { sound.play('open'); onOverlay('cards'); }}><Layers size={17} aria-hidden/> THE {count} CARDS</button>
